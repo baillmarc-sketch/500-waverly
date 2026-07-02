@@ -547,6 +547,12 @@ function drawDoor(d){
 function drawFixture(f){
   ctx.save();
   ctx.lineJoin="round";
+  // optional rotation about the fixture's center — lets fixtures follow the
+  // building's angled SW wing (kitchen ~14°, guest-bath cluster ~-33°)
+  if (f.rot){
+    const cx = f.x + (f.w||0)/2, cy = f.y + (f.h||0)/2;
+    ctx.translate(cx, cy); ctx.rotate(f.rot*Math.PI/180); ctx.translate(-cx, -cy);
+  }
   const stroke = "#7d7263";
   switch(f.kind){
     case "island": {
