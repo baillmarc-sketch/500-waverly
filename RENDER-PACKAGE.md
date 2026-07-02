@@ -154,18 +154,19 @@ them generate from the mood board + the dimensions in §5.
 
 ## 4. No good base photo? From-scratch prompt
 Drop "use image 1 as the room," keep the mood board attached, and prepend the room's size +
-key features from §5, e.g.: *"Generate a photorealistic ~9'10"×8'2" kitchen with a walnut
-U-shape and white-quartz waterfall peninsula, white uppers, two dome pendants, oak floor,
+key features from §5, e.g.: *"Generate a photorealistic ~9'10"×8'2" open galley kitchen with a walnut white-quartz
+waterfall sink island facing the room, white uppers, two dome pendants, oak floor,
 one blush + one navy wall, exposed ceiling beams…"* then the styling from §3.
 
 ## 5. Floor plan & dimensions (paste as context)
 All interior, approximate, from the planner data:
 - **Living / Dining:** 25'2" × 17'6" — open-plan, floor-to-ceiling **black-framed corner glass**,
   navy accent walls, exposed beams, white-oak floors.
-- **Kitchen:** 9'10" × 8'2" — **U-shape**: walnut cabinets, white-quartz **waterfall peninsula**
-  with sink (faces the living/dining), back-wall range + white uppers, tall fridge/pantry column.
-- **Primary Bedroom:** 11'8" × 11'0" — **corner windows**, bed in command position on the solid
-  east wall, walk-in closet adjacent.
+- **Kitchen:** 9'10" × 8'2" — **open angled galley**: walnut cabinets, white-quartz **waterfall
+  sink island** facing the living/dining (open on that side, no wall), range run on the facade
+  wall + white uppers, tall fridge/pantry return.
+- **Primary Bedroom:** ~11'9" × 10'0" — windows on two sides, **bed on the inside (west) wall**
+  (the one true solid wall), walk-in closet across the hall by the stairs.
 - **Balcony (off living):** 24'8" × 5'0" — narrow, plants massed at the east end.
 - **Roof Terrace:** 33'6" × 25'3" — with an enclosed stair-bulkhead **landing** (the indoor
   office nook), and a water-tower / Brooklyn skyline view.

@@ -167,12 +167,16 @@ function bbox(it){
 }
 // Build the set of overlapping piece ids once per render (single O(n^2) pass over
 // solid pieces on the current floor) instead of recomputing inside every drawPiece.
+const SEAT_RE = /chair|stool/i, SURFACE_RE = /table|dining|desk/i;
 function computeOverlaps(){
   _overlapSet.clear();
   const solids = items().filter(it => { const c=cat(it.type); return c && c.solid !== false; });
   const boxes = solids.map(bbox);
   for (let i=0;i<solids.length;i++){
     for (let j=i+1;j<solids.length;j++){
+      // chairs/stools tuck under tables & desks by design — never flag that pair
+      const ta=solids[i].type, tb=solids[j].type;
+      if ((SEAT_RE.test(ta) && SURFACE_RE.test(tb)) || (SURFACE_RE.test(ta) && SEAT_RE.test(tb))) continue;
       const b=boxes[i], ob=boxes[j];
       if (b.x0 < ob.x1-3 && b.x1 > ob.x0+3 && b.y0 < ob.y1-3 && b.y1 > ob.y0+3){
         _overlapSet.add(solids[i]._id); _overlapSet.add(solids[j]._id);
@@ -274,7 +278,8 @@ function render(){
   ctx.restore();
   drawHandle();
   drawCompass();
-  drawScaleBar(ctx, r.width, r.height, state.scale);
+  // (scale bar on screen is the DOM #scalebar in updateHud; the canvas one is
+  // baked into PNG exports only — drawing both doubled it in the same corner)
   drawRotBadge();
   if (state.meas) drawMeasureLabel();
   updateHud();
@@ -330,14 +335,14 @@ function drawWorld(pl){
   // fixtures
   for (const f of (pl.fixtures||[])) drawFixture(f);
 
+  // labels first, so furniture reads on top (they kept stamping across the bed)
+  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
+  for (const l of (pl.labels||[])) drawLabel(l);
+
   // furniture — rugs/decor first (solid:false), then solids
   const arr = items();
   const order = [...arr].sort((a,b)=>(cat(a.type).solid===false?0:1)-(cat(b.type).solid===false?0:1));
   for (const it of order) drawPiece(it);
-
-  // labels (upright, scaled with plan)
-  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
-  for (const l of (pl.labels||[])) drawLabel(l);
 }
 
 /* Export the CURRENT floor as a clean, high-res PNG (no selection/measure/grid
@@ -500,14 +505,20 @@ function drawGrid(){
 }
 
 /* ---- labels ---- */
+// floor-coloured halo keeps text legible where furniture or wood grain sits near it
+function haloText(text, x, y){
+  ctx.strokeStyle = "#f3e7d2"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
 function drawAreaLabel(a){
   ctx.save();
   ctx.fillStyle = "#5a5046"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = "800 14px Inter, sans-serif";
-  ctx.fillText(a.label.toUpperCase(), a.lx, a.ly);
+  haloText(a.label.toUpperCase(), a.lx, a.ly);
   if (a.dim && state.showDims){
     ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle="#8a7f70";
-    ctx.fillText(a.dim, a.lx, a.ly+15);
+    haloText(a.dim, a.lx, a.ly+15);
   }
   ctx.restore();
 }
@@ -515,10 +526,10 @@ function drawLabel(l){
   ctx.save();
   ctx.fillStyle = "#6b6054"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = "700 11.5px Inter, sans-serif";
-  ctx.fillText(l.text.toUpperCase(), l.x, l.y);
+  haloText(l.text.toUpperCase(), l.x, l.y);
   if (l.sub && state.showDims){
     ctx.font = "600 9.5px Inter, sans-serif"; ctx.fillStyle="#9a8f80";
-    ctx.fillText(l.sub, l.x, l.y+12);
+    haloText(l.sub, l.x, l.y+12);
   }
   ctx.restore();
 }
@@ -532,6 +543,18 @@ function drawDoor(d){
     ctx.strokeStyle = d.over || "#f3e7d2";
     ctx.lineWidth = WALL + 3;
     ctx.beginPath(); ctx.moveTo(d.gap[0],d.gap[1]); ctx.lineTo(d.gap[2],d.gap[3]); ctx.stroke();
+  }
+  // r:0 = SLIDING door: no swing — draw the leaf as a thin bar beside the opening
+  if (!d.r && d.gap){
+    const dx = d.gap[2]-d.gap[0], dy = d.gap[3]-d.gap[1], L = Math.hypot(dx,dy)||1;
+    const nx = -dy/L*4, ny = dx/L*4;   // 4" offset to one side of the wall line
+    ctx.lineCap = "round"; ctx.strokeStyle = "#a89a85"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(d.gap[0]+nx, d.gap[1]+ny);
+    ctx.lineTo(d.gap[0]+nx+dx*0.9, d.gap[1]+ny+dy*0.9);
+    ctx.stroke();
+    ctx.restore();
+    return;
   }
   // swing arc + leaf so the doorway reads clearly
   ctx.lineCap = "round";
@@ -547,6 +570,12 @@ function drawDoor(d){
 function drawFixture(f){
   ctx.save();
   ctx.lineJoin="round";
+  // optional rotation about the fixture's center — lets fixtures follow the
+  // building's angled SW wing (kitchen ~14°, guest-bath cluster ~-33°)
+  if (f.rot){
+    const cx = f.x + (f.w||0)/2, cy = f.y + (f.h||0)/2;
+    ctx.translate(cx, cy); ctx.rotate(f.rot*Math.PI/180); ctx.translate(-cx, -cy);
+  }
   const stroke = "#7d7263";
   switch(f.kind){
     case "island": {
@@ -655,8 +684,8 @@ function drawPiece(it){
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.restore();
 
-  // upright label
-  if (c.solid !== false && Math.min(c.w,c.h)*state.scale > 34){
+  // upright label — only once zoomed enough that names don't collide with room labels
+  if (c.solid !== false && Math.min(c.w,c.h)*state.scale > 48){
     ctx.save();
     ctx.fillStyle="rgba(35,30,25,.62)"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.font = "600 8px Inter, sans-serif";
@@ -818,9 +847,12 @@ function drawHandle(){
    HUD
    ====================================================================== */
 function updateHud(){
+  // scale bar: pick a round number of feet that stays ~130px at the current zoom
   const bar = $("#scalebar .bar");
-  const px = 60 * state.scale;   // 5 ft = 60 in
-  bar.style.width = px + "px";
+  let ft = 1;
+  for (const t of [1,2,3,5,10,20,30,50]) if (t*12*state.scale <= 130) ft = t;
+  bar.style.width = (ft*12*state.scale) + "px";
+  const lbl = $("#scalebar label"); if (lbl) lbl.textContent = ft + " ft";
 
   // selection bar
   const sel = state.selected;
@@ -1062,7 +1094,7 @@ function makeThumb(c){
 function suggestionsHTML(){
   return `
   <h1>Making 500 Waverly feel like home</h1>
-  <p class="lede">A penthouse with great bones: oak floors, soaring ceilings with exposed beams, navy &amp; blush accent walls, a walnut U-shaped kitchen with a waterfall peninsula, wraparound corner glass, and ~780&nbsp;sf of outdoor across the balcony and roof terrace. Here's how I'd plan each zone for the two of you — lots of clothes, lots of books, and a love of hosting.</p>
+  <p class="lede">A penthouse with great bones: oak floors, soaring ceilings with exposed beams, navy &amp; blush accent walls, a walnut open galley kitchen — waterfall sink island facing the room, wraparound corner glass, and ~780&nbsp;sf of outdoor across the balcony and roof terrace. Here's how I'd plan each zone for the two of you — lots of clothes, lots of books, and a love of hosting.</p>
 
   <h2>🛋️ Living / Dining — the "epic" room</h2>
   <ul>
@@ -1070,19 +1102,19 @@ function suggestionsHTML(){
     <li><strong>Two-piece alternative:</strong> a 84" sofa + a loveseat or two swivel accent chairs reads more "grown-up living room" and is far easier to rearrange for parties. Try both in the planner.</li>
     <li><strong>Define zones with rugs.</strong> An 8×10 under the seating and a 5×8 under the dining table visually splits the long room into "living" and "dining" without walls.</li>
     <li><strong>TV:</strong> a low 64–72" media console on the wall opposite the windows avoids glare. Mounting on the blush wall keeps cords hidden and the sightline clean from the sofa.</li>
-    <li><strong>Books:</strong> you have a lot — run a wall of shelving. Built-ins or modular (String, IKEA Billy/ BESTÅ, or Floyd) along the long interior wall turns the book collection into the room's main "art." Budget ~12" depth; the planner's bookshelves are 36"×12" so you can lay out a full wall.</li>
+    <li><strong>Books:</strong> you have a lot — the room has no single long solid wall (the SW side is the angled closet cluster), so spread the collection: shelves on the bedroom wall below the TV, a low run against the angled bath wall, and a freestanding spine at the hall opening — the layouts show all three. Budget ~12" depth; the planner's bookshelves are 36"×12".</li>
   </ul>
 
   <h2>🍽️ Dining for 6+</h2>
   <ul>
-    <li>A <strong>72" rectangular table seats 6</strong> comfortably; a 96" (8-seat) fits if you pull it toward the kitchen — there's length to spare. An <strong>extendable</strong> table is the move: 60–72" day-to-day, opens to 96"+ for dinners.</li>
+    <li>A <strong>72" rectangular table seats 6</strong> comfortably; the kitchen island caps the dining zone, so a 96" table only fits with end seating (the Entertainer layout shows it). An <strong>extendable</strong> table is the move: 60–72" day-to-day, opens up for dinners.</li>
     <li>Leave <strong>~36"</strong> of clearance behind chairs to walk. Place it near the kitchen peninsula so serving is one step away; the peninsula doubles as a buffet.</li>
-    <li>The <strong>U-shaped kitchen</strong> peninsula has <em>no seating overhang</em>, but the base is deep on storage — use it for prep and as a serving counter rather than stools. For casual seating, the dining table is two steps away.</li>
+    <li>The kitchen is an <strong>open galley</strong> — the sink island faces the room with <em>no wall beside it</em> and no seating overhang, but the base is deep on storage. Treat it as the party's serving counter/buffet; the dining table sits right across the aisle.</li>
   </ul>
 
   <h2>🛏️ Bedroom (11'11" × 10'0")</h2>
   <ul>
-    <li><strong>Queen is the right call</strong> here — a king (76" wide) would crowd a 10' wall once you add nightstands. Queen (60") leaves comfortable ~24" walkways on both sides.</li>
+    <li><strong>Queen is the right call</strong> here — it keeps both sides of the bed walkable (26"+) and leaves the window corner free for the desk option. A king fits the wall but eats the room.</li>
     <li>Put the headboard on the <strong>inside (interior) wall</strong>, not the exterior wall — that outside wall runs a little off-square, and the corner windows take the other two walls, so the bed sits true and you wake up facing the light. Two slim nightstands flank it.</li>
     <li>Those corner windows are the feature — keep furniture low around them. Consider a bench at the foot instead of a tall piece.</li>
   </ul>
@@ -1098,7 +1130,7 @@ function suggestionsHTML(){
 
   <h2>🖥️ Roof landing — the office nook</h2>
   <ul>
-    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck a <strong>48" desk + rolling chair</strong> into the corner by the window, facing the water-tower view.</li>
+    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the strip beside the down-flight, by the window with the water-tower view.</li>
     <li>By my read the clear floor beside the stair is roughly <strong>48" wide</strong> — enough for a 48" desk against the wall with a rolling chair in front (a desk + chair wants about <strong>48" × 54"</strong> of footprint). It's snug but workable; <strong>verify the tile count</strong> (looks like 12" tiles) when you have the keys so we can lock the exact spot.</li>
     <li>Since it's inside you can use normal furniture — no weatherproofing. Add a slim <strong>shelf</strong> down the side wall and a power source, and it's a real work-from-home nook.</li>
     <li><strong>Your Aeron fits.</strong> A Size B is ~27"×27" with the arms ~26" off the floor, so it tucks under any flat-top desk (~28" underside) — arms clear, no drawer box in the way. Tucked, the back + base sit ~14" proud, so the desk+chair reads about <strong>42"×34"</strong> parked and ~48" when you roll out. I've dropped a <strong>Compact Desk (42"×20")</strong> + an <strong>Aeron-sized task chair</strong> into the nook so the fit is to scale.</li>
@@ -1116,17 +1148,17 @@ function suggestionsHTML(){
   <ul>
     <li><strong>Keep the convertible option in mind:</strong> the living room can revert to a 2nd bedroom. If you ever want a guest room/nursery/office-with-a-door, the seed layout's "living zone" is exactly where that wall would go.</li>
     <li><strong>Lighting:</strong> the ceilings are tall — a statement pendant over the dining table and floor lamps in the living corners will make it feel finished and warm at night.</li>
-    <li><strong>Entry moment:</strong> a slim console + mirror + tray by the angled entry wall gives you a drop zone for keys/mail.</li>
-    <li><strong>Storage:</strong> use the under-stair closet for luggage/seasonal; the W/D closet shelving for household goods. Vertical everywhere — these ceilings are your friend.</li>
+    <li><strong>Entry moment:</strong> the entry lane is tight, so skip the console — a wall-mounted ledge + hooks + small mirror on the closet end-cap gives you the keys/mail drop without stealing floor.</li>
+    <li><strong>Storage:</strong> the walk-in closet's top shelf takes luggage/seasonal; the W/D closet shelving takes household goods. Vertical everywhere — these ceilings are your friend.</li>
   </ul>
 
   <h2>☯️ Feng Shui review</h2>
   <p class="lede">A quick consultant's pass on energy flow (chi), command positions, and balance — adapted to this specific unit.</p>
   <ul>
-    <li><strong>Bed — command position (done in the seed layout):</strong> the bedroom door is in the SW corner, so the bed's headboard goes on the <strong>solid east wall</strong>, diagonally across from the door. You can see anyone entering without being in the door's direct "chi" path, and the head is backed by a solid wall (not glass, and not shared with the bathroom plumbing — both Feng Shui no-nos). Use a <strong>tall, solid/upholstered headboard</strong> ("mountain" support) and keep <strong>both sides of the bed accessible</strong> with a nightstand each (balanced yin/yang for a couple). Avoid storing clutter under the bed.</li>
+    <li><strong>Bed — the honest trade-off:</strong> the layouts put the headboard on the <strong>inside (west) wall</strong> — it's the room's one true solid wall (the exterior wall runs slightly off-square, and the windows take the other sides). That's the right structural call, but it shares the door's side of the room, so it's not a textbook "command position." Compensate the Feng Shui way: a <strong>tall, solid/upholstered headboard</strong> ("mountain" support), a <strong>mirror placed to reflect the doorway</strong> from bed (without facing the door straight on), and <strong>both sides of the bed accessible</strong> with a nightstand each (balanced yin/yang for a couple). Avoid storing clutter under the bed.</li>
     <li><strong>Two nightstands, matched:</strong> symmetry on both sides supports an equal partnership — keep them a pair, with paired lamps.</li>
     <li><strong>Bathroom doors:</strong> keep the en-suite and guest bath doors closed and drains/lids down — Feng Shui treats drains as chi (and wealth) leaving. A plant or a mirror placement can help; don't hang a mirror facing the bed.</li>
-    <li><strong>Entry / "mouth of chi":</strong> the front door opens into the foyer lane — keep it bright, uncluttered, and give it a clear landing spot (console + mirror, but the mirror should <em>not</em> face the door straight on, or it pushes chi back out). A small rug and good light "invite" energy in.</li>
+    <li><strong>Entry / "mouth of chi":</strong> the front door opens onto the angled entry hall — keep it bright, uncluttered, and give it a clear landing spot (console + mirror, but the mirror should <em>not</em> face the door straight on, or it pushes chi back out). A small rug and good light "invite" energy in.</li>
     <li><strong>Command position elsewhere:</strong> on the roof landing, angle the <strong>desk so you face the terrace/open view, with a wall behind your back</strong>, not your back to the stairs. Same principle as the bed — see what's coming.</li>
     <li><strong>Five elements &amp; balance:</strong> the home is heavy on <em>wood</em> (oak floors, walnut kitchen) and <em>metal/water</em> (glass, city views). Warm it with <em>fire</em> (candles, warm lighting, a few red/terracotta accents) and <em>earth</em> (ceramics, stone, the terrace planters) so it doesn't feel cold. The blush wall already adds gentle fire/earth.</li>
     <li><strong>Flow:</strong> the open living/dining is great for chi, but keep a clear, curving path from the entry to the balcony doors — don't block the sightline with the sofa back. Round/soft-edged coffee and dining tables ease the "sharp chi" of a long rectangular room.</li>
@@ -1253,10 +1285,24 @@ function doShare(){
   liveUrl = true;
   history.replaceState(null, "", "#l=" + code);
   const ok = ()=> toast("Link copied — opens on any device. Bookmark this page to save it.");
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(ok, ()=> prompt("Copy your layout link:", url));
+  // legacy copy path — runs inside a fresh tap (the toast button), which iOS honors
+  const legacyCopy = ()=>{
+    const inp = document.createElement("input");
+    inp.value = url; inp.readOnly = true; inp.style.position = "fixed"; inp.style.opacity = "0";
+    document.body.appendChild(inp); inp.select(); inp.setSelectionRange(0, url.length);
+    let done = false;
+    try { done = document.execCommand("copy"); } catch(e){}
+    inp.remove();
+    done ? ok() : toast("Copy blocked — long-press the address bar to share this page");
+  };
+  const fail = ()=> toast("Couldn't copy automatically", { label:"Copy link", fn: legacyCopy });
+  if (navigator.share){
+    // native share sheet: the nicest path on phones (Messages, AirDrop, notes…)
+    navigator.share({ title: "500 Waverly — my layout", url }).catch(()=>{ /* user cancelled */ });
+  } else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(ok, fail);
   } else {
-    prompt("Copy your layout link:", url);
+    fail();
   }
 }
 
