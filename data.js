@@ -32,10 +32,13 @@ window.FLOORPLAN = {
       [368,70,368,190],[368,190,509,190],
       // angled wall by the stairs — the bedroom door opens here
       [368,190,343,204],
-      // bedroom closet (CL) — full-width block above the en-suite
-      [425,190,425,230],[425,230,509,230],
-      // en-suite bath — west wall at x425 leaves the plan's hall beside the stairs
-      [425,230,425,346],[425,346,509,346],
+      // bedroom CL (reach-in) over the en-suite, east column
+      [455,190,455,230],[455,230,509,230],
+      // en-suite bath — narrowed to the east column (x455-509) so the WALK-IN CLOSET
+      // fits beside it: bedroom + WIC + bath are ONE suite behind the bedroom's wall
+      [455,230,455,346],[455,346,509,346],
+      // WIC — inside the suite: below the bedroom, west of the bath, east of the stairs
+      [390,190,390,346],[390,346,455,346],
       // stair box — kitchen wraps its west side, hall to the east, WIC below
       [342,300,390,300],[342,300,342,352],[390,300,390,352],
       // guest bath + CL + W/D: a tapered wedge along the SW facade (shallow at the
@@ -45,8 +48,6 @@ window.FLOORPLAN = {
       [208,270,176,384],    // CL + W/D face toward the entry hall
       [150,242,107,272],    // bath | CL divider (wall to facade)
       [199,302,121,297],    // CL | W/D divider (wall to facade)
-      // WIC — south wing, below the stairs
-      [348,352,416,352],[348,352,348,408],
     ],
     windows: [
       [100,70,188,70],   // living glass, west of the balcony
@@ -58,9 +59,9 @@ window.FLOORPLAN = {
       { x:178, y:385, r:35, a0:180, a1:264, gap:[178,385,213,394] },            // entry (~36", on the angled SW face)
       { x:300, y:70,  r:32, a0:92,  a1:178, gap:[300,70,334,70] },              // balcony door
       { x:342, y:204, r:30, a0:8,   a1:98,  gap:[368,190,341,205] },            // bedroom (angled wall, swings into the hall)
-      { x:425, y:246, r:30, a0:2,   a1:92,  gap:[425,246,425,276] },            // en-suite bath (from hall)
-      { x:388, y:352, r:26, a0:2,   a1:88,  gap:[388,352,414,352] },            // WIC (from hall, east of the stairs)
-      { x:460, y:190, r:32, a0:2,   a1:92,  gap:[460,190,492,190] },            // bedroom CL
+      { x:408, y:190, r:28, a0:8,   a1:98,  gap:[408,190,438,190] },            // WIC (from the bedroom)
+      { x:455, y:288, r:26, a0:182, a1:272, gap:[455,262,455,292] },            // en-suite bath (from the WIC)
+      { x:468, y:190, r:24, a0:8,   a1:98,  gap:[468,190,498,190] },            // bedroom CL (reach-in)
       { x:150, y:242, r:0,  a0:0,   a1:0,   gap:[150,242,178,254] },            // guest bath — SLIDING door (r:0)
       { x:204, y:284, r:22, a0:-80, a1:10, gap:[204,284,198,300] },             // coat CL (opens to the entry hall)
       { x:184, y:354, r:22, a0:-80, a1:10, gap:[184,354,179,372] },             // W/D closet (opens to the entry hall)
@@ -81,17 +82,17 @@ window.FLOORPLAN = {
       { kind:"toilet",   x:122, y:254, rot:-67 },
       // stacked W/D in the cluster's south room
       { kind:"wd",       x:148, y:305, w:34,  h:40, rot:-33, label:"" },
-      // en-suite bath: shower at the south end, toilet + vanity along the east
-      { kind:"shower",   x:430, y:290, w:42,  h:48 },
-      { kind:"vanity",   x:490, y:255, w:16,  h:38 },
-      { kind:"toilet",   x:481, y:240 },
+      // en-suite bath (east column): shower at the south, vanity + toilet on the east
+      { kind:"shower",   x:463, y:298, w:42,  h:46 },
+      { kind:"vanity",   x:495, y:250, w:12,  h:34 },
+      { kind:"toilet",   x:474, y:242 },
     ],
     labels: [
       { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:438, y:182 },
       { text:"Kitchen",         sub:"9'10\" × 8'2\"",  x:272, y:372 },
-      { text:"WIC",             sub:"",                x:382, y:382 },
-      { text:"CL",              sub:"",                x:467, y:210 },
-      { text:"Bath",            sub:"",                x:455, y:316 },
+      { text:"WIC",             sub:"",                x:421, y:272 },
+      { text:"CL",              sub:"",                x:483, y:210 },
+      { text:"Bath",            sub:"",                x:478, y:308 },
       { text:"Bath",            sub:"",                x:118, y:240 },
       { text:"CL",              sub:"",                x:160, y:283 },
       { text:"W/D",             sub:"",                x:165, y:336 },
@@ -213,10 +214,10 @@ const C = {
     p("dresser",     498, 150, 90),     // low dresser under the east window
   ],
   wic: [
-    p("wic_shelf",   356, 370, 90),     // double-hang along the WIC's west wall…
-    p("wic_shelf",   356, 400, 90),
-    p("wic_shelf",   404, 394, 90),     // …and the east wall, south of the door swing
-    p("wic_shelf",   152, 281, -57),    // coat/linen closet in the angled cluster
+    p("wic_shelf",   399, 236, 90),     // double-hang along the WIC's west wall…
+    p("wic_shelf",   399, 310, 90),
+    p("wic_shelf",   446, 232, 90),     // …and the east wall (clear of the bath door)
+    p("wic_shelf",   152, 281, -57),    // coat/linen closet in the angled guest cluster
   ],
   dining: [
     // Pulled north of the island so its south side stays a ~27" serving/buffet
