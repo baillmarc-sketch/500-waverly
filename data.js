@@ -18,8 +18,8 @@ window.FLOORPLAN = {
     // Traced 1:1 from the listing plan (~1.40 px/in). Interior is ~469" (39') wide,
     // origin offset (40,70); north wall y=70, south ~y=417, east wall x=509.
     areas: [
-      { kind: "indoor",  poly: [[40,70],[509,70],[509,340],[416,340],[416,417],[200,430],[40,265]],
-        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 215, ly: 150 },
+      { kind: "indoor",  poly: [[40,70],[509,70],[509,340],[416,340],[416,417],[200,430],[40,394]],
+        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 205, ly: 165 },
       { kind: "outdoor", poly: [[193,4],[489,4],[489,70],[193,70]],
         label: "Balcony", dim: "24'8\" × 5'0\"", lx: 360, ly: 30 },
     ],
@@ -50,7 +50,7 @@ window.FLOORPLAN = {
       [368,70,470,70],   // bedroom glass / balcony door
     ],
     doors: [
-      { x:188, y:418, r:30, a0:170, a1:262, gap:[178,407,198,429] },           // entry
+      { x:183, y:423, r:30, a0:170, a1:262, gap:[170,423,196,429] },           // entry (on the SW wall)
       { x:366, y:206, r:28, a0:268, a1:358, gap:[368,205,345,217] },            // bedroom (angled wall)
       { x:391, y:280, r:26, a0:268, a1:358, gap:[391,250,391,280] },            // en-suite bath (from WIC)
       { x:380, y:217, r:24, a0:92,  a1:182, gap:[350,217,380,217] },            // WIC (from bedroom zone)
