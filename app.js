@@ -167,12 +167,16 @@ function bbox(it){
 }
 // Build the set of overlapping piece ids once per render (single O(n^2) pass over
 // solid pieces on the current floor) instead of recomputing inside every drawPiece.
+const SEAT_RE = /chair|stool/i, SURFACE_RE = /table|dining|desk/i;
 function computeOverlaps(){
   _overlapSet.clear();
   const solids = items().filter(it => { const c=cat(it.type); return c && c.solid !== false; });
   const boxes = solids.map(bbox);
   for (let i=0;i<solids.length;i++){
     for (let j=i+1;j<solids.length;j++){
+      // chairs/stools tuck under tables & desks by design — never flag that pair
+      const ta=solids[i].type, tb=solids[j].type;
+      if ((SEAT_RE.test(ta) && SURFACE_RE.test(tb)) || (SURFACE_RE.test(ta) && SEAT_RE.test(tb))) continue;
       const b=boxes[i], ob=boxes[j];
       if (b.x0 < ob.x1-3 && b.x1 > ob.x0+3 && b.y0 < ob.y1-3 && b.y1 > ob.y0+3){
         _overlapSet.add(solids[i]._id); _overlapSet.add(solids[j]._id);
@@ -274,7 +278,8 @@ function render(){
   ctx.restore();
   drawHandle();
   drawCompass();
-  drawScaleBar(ctx, r.width, r.height, state.scale);
+  // (scale bar on screen is the DOM #scalebar in updateHud; the canvas one is
+  // baked into PNG exports only — drawing both doubled it in the same corner)
   drawRotBadge();
   if (state.meas) drawMeasureLabel();
   updateHud();
@@ -330,14 +335,14 @@ function drawWorld(pl){
   // fixtures
   for (const f of (pl.fixtures||[])) drawFixture(f);
 
+  // labels first, so furniture reads on top (they kept stamping across the bed)
+  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
+  for (const l of (pl.labels||[])) drawLabel(l);
+
   // furniture — rugs/decor first (solid:false), then solids
   const arr = items();
   const order = [...arr].sort((a,b)=>(cat(a.type).solid===false?0:1)-(cat(b.type).solid===false?0:1));
   for (const it of order) drawPiece(it);
-
-  // labels (upright, scaled with plan)
-  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
-  for (const l of (pl.labels||[])) drawLabel(l);
 }
 
 /* Export the CURRENT floor as a clean, high-res PNG (no selection/measure/grid
@@ -500,14 +505,20 @@ function drawGrid(){
 }
 
 /* ---- labels ---- */
+// floor-coloured halo keeps text legible where furniture or wood grain sits near it
+function haloText(text, x, y){
+  ctx.strokeStyle = "#f3e7d2"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
 function drawAreaLabel(a){
   ctx.save();
   ctx.fillStyle = "#5a5046"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = "800 14px Inter, sans-serif";
-  ctx.fillText(a.label.toUpperCase(), a.lx, a.ly);
+  haloText(a.label.toUpperCase(), a.lx, a.ly);
   if (a.dim && state.showDims){
     ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle="#8a7f70";
-    ctx.fillText(a.dim, a.lx, a.ly+15);
+    haloText(a.dim, a.lx, a.ly+15);
   }
   ctx.restore();
 }
@@ -515,10 +526,10 @@ function drawLabel(l){
   ctx.save();
   ctx.fillStyle = "#6b6054"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = "700 11.5px Inter, sans-serif";
-  ctx.fillText(l.text.toUpperCase(), l.x, l.y);
+  haloText(l.text.toUpperCase(), l.x, l.y);
   if (l.sub && state.showDims){
     ctx.font = "600 9.5px Inter, sans-serif"; ctx.fillStyle="#9a8f80";
-    ctx.fillText(l.sub, l.x, l.y+12);
+    haloText(l.sub, l.x, l.y+12);
   }
   ctx.restore();
 }
@@ -661,8 +672,8 @@ function drawPiece(it){
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.restore();
 
-  // upright label
-  if (c.solid !== false && Math.min(c.w,c.h)*state.scale > 34){
+  // upright label — only once zoomed enough that names don't collide with room labels
+  if (c.solid !== false && Math.min(c.w,c.h)*state.scale > 48){
     ctx.save();
     ctx.fillStyle="rgba(35,30,25,.62)"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.font = "600 8px Inter, sans-serif";
@@ -824,9 +835,12 @@ function drawHandle(){
    HUD
    ====================================================================== */
 function updateHud(){
+  // scale bar: pick a round number of feet that stays ~130px at the current zoom
   const bar = $("#scalebar .bar");
-  const px = 60 * state.scale;   // 5 ft = 60 in
-  bar.style.width = px + "px";
+  let ft = 1;
+  for (const t of [1,2,3,5,10,20,30,50]) if (t*12*state.scale <= 130) ft = t;
+  bar.style.width = (ft*12*state.scale) + "px";
+  const lbl = $("#scalebar label"); if (lbl) lbl.textContent = ft + " ft";
 
   // selection bar
   const sel = state.selected;
@@ -1259,10 +1273,24 @@ function doShare(){
   liveUrl = true;
   history.replaceState(null, "", "#l=" + code);
   const ok = ()=> toast("Link copied — opens on any device. Bookmark this page to save it.");
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(ok, ()=> prompt("Copy your layout link:", url));
+  // legacy copy path — runs inside a fresh tap (the toast button), which iOS honors
+  const legacyCopy = ()=>{
+    const inp = document.createElement("input");
+    inp.value = url; inp.readOnly = true; inp.style.position = "fixed"; inp.style.opacity = "0";
+    document.body.appendChild(inp); inp.select(); inp.setSelectionRange(0, url.length);
+    let done = false;
+    try { done = document.execCommand("copy"); } catch(e){}
+    inp.remove();
+    done ? ok() : toast("Copy blocked — long-press the address bar to share this page");
+  };
+  const fail = ()=> toast("Couldn't copy automatically", { label:"Copy link", fn: legacyCopy });
+  if (navigator.share){
+    // native share sheet: the nicest path on phones (Messages, AirDrop, notes…)
+    navigator.share({ title: "500 Waverly — my layout", url }).catch(()=>{ /* user cancelled */ });
+  } else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(ok, fail);
   } else {
-    prompt("Copy your layout link:", url);
+    fail();
   }
 }
 
