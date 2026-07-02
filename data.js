@@ -24,45 +24,46 @@ window.FLOORPLAN = {
     areas: [
       { kind: "indoor",  poly: [[68,70],[509,70],[509,346],[416,346],[416,408],[348,428],[176,384],[56,196]],
         label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 235, ly: 150 },
-      { kind: "outdoor", poly: [[213,4],[509,4],[509,70],[213,70]],
-        label: "Balcony", dim: "24'8\" × 5'0\"", lx: 370, ly: 30 },
+      { kind: "outdoor", poly: [[213,10],[509,10],[509,70],[213,70]],
+        label: "Balcony", dim: "24'8\" × 5'0\"", lx: 370, ly: 33 },
     ],
     walls: [
-      // primary bedroom box
-      [368,70,368,205],[368,205,509,205],
+      // primary bedroom box — 10'0" deep to the door, per tape + plan
+      [368,70,368,190],[368,190,509,190],
       // angled wall by the stairs — the bedroom door opens here
-      [368,205,345,217],
-      // bedroom closet (CL)
-      [451,205,451,242],[451,242,509,242],
-      // en-suite bath (entered from the little hall west of it)
-      [391,242,509,242],[391,242,391,346],[391,346,509,346],
-      // stair box — kitchen wraps its west side, WIC below
-      [342,300,390,300],[342,300,342,352],
-      // WIC — south wing, below the stairs (east/south edges = exterior envelope)
+      [368,190,343,204],
+      // bedroom closet (CL) — full-width block above the en-suite
+      [425,190,425,230],[425,230,509,230],
+      // en-suite bath — west wall at x425 leaves the plan's hall beside the stairs
+      [425,230,425,346],[425,346,509,346],
+      // stair box — kitchen wraps its west side, hall to the east, WIC below
+      [342,300,390,300],[342,300,342,352],[390,300,390,352],
+      // guest bath + CL + W/D: a tapered wedge along the SW facade (shallow at the
+      // bath, deeper at the closets), matching the plan — not a uniform strip
+      [62,204,150,242],     // bath's living-side wall (~23°)
+      [178,254,208,270],    // CL block juts NE past the sliding bath door
+      [208,270,176,384],    // CL + W/D face toward the entry hall
+      [147,248,147,290],    // bath | CL divider
+      [136,287,190,302],    // CL | W/D divider
+      // WIC — south wing, below the stairs
       [348,352,416,352],[348,352,348,408],
-      // angled guest bath + CL + W/D cluster along the SW facade (~57°).
-      // SW long face = the exterior envelope; this is the inner (NE) face:
-      [56,196,110,162],     // cluster north end-cap
-      [110,162,230,350],    // cluster NE face (door gaps punched below)
-      [176,384,230,350],    // cluster south end-cap (entry beyond)
-      [107,276,161,242],    // bath | CL divider
-      [137,322,191,288],    // CL | W/D divider
     ],
     windows: [
       [100,70,188,70],   // living glass, west of the balcony
-      [213,70,335,70],   // living glass / balcony doors
-      [368,70,470,70],   // bedroom glass / balcony door
-      [64,108,59,164],   // window on the west wall (leans slightly out)
+      [213,70,296,70],   // living glass (balcony door notch beyond)
+      [424,70,470,70],   // bedroom glass
+      [509,152,509,186], // bedroom east window
     ],
     doors: [
-      { x:178, y:385, r:30, a0:180, a1:264, gap:[178,385,206,392] },            // entry (on the angled SW face)
-      { x:366, y:206, r:28, a0:268, a1:358, gap:[368,205,345,217] },            // bedroom (angled wall)
-      { x:391, y:280, r:26, a0:268, a1:358, gap:[391,250,391,280] },            // en-suite bath (from hall)
-      { x:354, y:352, r:26, a0:2,   a1:88,  gap:[352,352,378,352] },            // WIC (from hall)
-      { x:462, y:205, r:24, a0:2,   a1:92,  gap:[460,205,492,205] },            // bedroom CL
-      { x:140, y:208, r:24, a0:-33, a1:57,  gap:[140,208,156,234] },            // guest bath (angled cluster)
-      { x:166, y:251, r:22, a0:-33, a1:57,  gap:[166,251,183,276] },            // coat CL (angled cluster)
-      { x:196, y:297, r:22, a0:-33, a1:57,  gap:[196,297,212,322] },            // W/D closet (angled cluster)
+      { x:178, y:385, r:35, a0:180, a1:264, gap:[178,385,213,394] },            // entry (~36", on the angled SW face)
+      { x:300, y:70,  r:32, a0:92,  a1:178, gap:[300,70,334,70] },              // balcony door
+      { x:342, y:204, r:30, a0:8,   a1:98,  gap:[368,190,341,205] },            // bedroom (angled wall, swings into the hall)
+      { x:425, y:246, r:30, a0:2,   a1:92,  gap:[425,246,425,276] },            // en-suite bath (from hall)
+      { x:388, y:352, r:26, a0:2,   a1:88,  gap:[388,352,414,352] },            // WIC (from hall, east of the stairs)
+      { x:460, y:190, r:32, a0:2,   a1:92,  gap:[460,190,492,190] },            // bedroom CL
+      { x:150, y:242, r:0,  a0:0,   a1:0,   gap:[150,242,178,254] },            // guest bath — SLIDING door (r:0)
+      { x:204, y:284, r:22, a0:-80, a1:10, gap:[204,284,198,300] },             // coat CL (opens to the entry hall)
+      { x:184, y:354, r:22, a0:-80, a1:10, gap:[184,354,179,372] },             // W/D closet (opens to the entry hall)
     ],
     fixtures: [
       { kind:"stairs",   x:342, y:300, w:48,  h:52, rot:90, dir:"up", label:"UP" },
@@ -74,26 +75,26 @@ window.FLOORPLAN = {
       { kind:"appliance",x:230, y:385, w:30,  h:14, rot:14, label:"" },  // range / cooktop
       { kind:"counter",  x:314, y:332, w:17,  h:56, rot:14 },       // tall-cabinet return to the peninsula
       { kind:"appliance",x:315, y:336, w:15,  h:22, rot:14, label:"R" }, // fridge in the return
-      // angled guest bathroom (in the SW cluster)
-      { kind:"tub",      x:81,  y:197, w:30,  h:58, rot:-33 },      // tub along the facade wall
-      { kind:"vanity",   x:89,  y:181, w:34,  h:13, rot:-33 },
-      { kind:"toilet",   x:134, y:235, rot:-33 },
+      // guest bathroom (in the tapered SW wedge)
+      { kind:"tub",      x:88,  y:209, w:30,  h:58, rot:-33 },      // tub along the facade wall
+      { kind:"vanity",   x:109, y:224, w:26,  h:12, rot:23 },       // basin against the living-side wall
+      { kind:"toilet",   x:135, y:250, rot:-33 },
       // stacked W/D in the cluster's south room
-      { kind:"wd",       x:157, y:305, w:34,  h:40, rot:-33, label:"" },
-      // en-suite bath: shower in the SW, vanity along the north wall, toilet on the east
-      { kind:"shower",   x:395, y:296, w:42,  h:48 },
-      { kind:"vanity",   x:444, y:246, w:62,  h:16 },
-      { kind:"toilet",   x:487, y:300 },
+      { kind:"wd",       x:155, y:308, w:34,  h:40, rot:16, label:"" },
+      // en-suite bath: shower at the south end, toilet + vanity along the east
+      { kind:"shower",   x:430, y:290, w:42,  h:48 },
+      { kind:"vanity",   x:490, y:255, w:16,  h:38 },
+      { kind:"toilet",   x:481, y:240 },
     ],
     labels: [
-      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:455, y:186 },
+      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:455, y:178 },
       { text:"Kitchen",         sub:"9'10\" × 8'2\"",  x:262, y:356 },
       { text:"WIC",             sub:"",                x:382, y:382 },
-      { text:"CL",              sub:"",                x:480, y:223 },
-      { text:"Bath",            sub:"",                x:450, y:300 },
-      { text:"Bath",            sub:"",                x:104, y:224 },
-      { text:"CL",              sub:"",                x:148, y:262 },
-      { text:"W/D",             sub:"",                x:180, y:302 },
+      { text:"CL",              sub:"",                x:467, y:210 },
+      { text:"Bath",            sub:"",                x:455, y:316 },
+      { text:"Bath",            sub:"",                x:115, y:252 },
+      { text:"CL",              sub:"",                x:172, y:278 },
+      { text:"W/D",             sub:"",                x:162, y:330 },
       { text:"Entry",           sub:"",                x:214, y:370 },
     ],
   },
@@ -101,27 +102,32 @@ window.FLOORPLAN = {
   /* -------------------------------------------------- UPPER / ROOF LEVEL */
   roof: {
     label: "Roof Deck",
+    // Sized to the plan: terrace 33'6" × 25'3" at the deepest point beside the
+    // bulkhead; angled SW edge; the tall stair bulkhead (96×195) PROTRUDES south
+    // of the terrace and stacks directly over the main level's stair shaft.
     areas: [
-      { kind: "outdoor", poly: [[20,40],[440,40],[440,470],[120,470],[20,360]],
-        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 200, ly: 175 },
-      { kind: "indoor",  poly: [[250,320],[410,320],[410,470],[250,470]],
-        label: "", dim: "", lx: 330, ly: 360 },
+      { kind: "outdoor", poly: [[125,129],[527,129],[527,377],[432,377],[432,294],[336,294],[336,437],[125,344]],
+        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 250, ly: 232 },
+      { kind: "indoor",  poly: [[336,294],[432,294],[432,489],[336,489]],
+        label: "", dim: "", lx: 384, ly: 470 },
     ],
     walls: [
-      [250,320,410,320],[250,320,250,470],[410,320,410,470],
+      [380,294,380,430],   // stair divider inside the bulkhead
     ],
-    windows: [],
+    windows: [
+      [344,294,372,294],   // landing window looking over the terrace (water tower)
+    ],
     doors: [
-      { x:290, y:320, r:26, a0:92, a1:182, gap:[256,320,290,320] },  // terrace door off the landing
+      { x:336, y:317, r:26, a0:2, a1:88, gap:[336,317,336,349] },  // terrace door, west wall of the bulkhead
     ],
     fixtures: [
-      { kind:"stairs",   x:298, y:352, w:64, h:104, dir:"down", label:"DN" },
-      { kind:"planters", x:70,  y:46,  w:160, h:18 },
-      { kind:"planters", x:280, y:46,  w:150, h:18 },
-      { kind:"planters", x:418, y:140, w:18,  h:130 },
+      { kind:"stairs",   x:384, y:302, w:44, h:150, dir:"down", label:"DN" },  // stacks over the lower flight
+      { kind:"planters", x:140, y:135, w:100, h:18 },
+      { kind:"planters", x:300, y:135, w:100, h:18 },
+      { kind:"planters", x:508, y:255, w:18,  h:105 },
     ],
     labels: [
-      { text:"Landing", sub:"office nook", x:274, y:436 },
+      { text:"Landing", sub:"office nook", x:358, y:336 },
     ],
   },
 };
@@ -185,46 +191,52 @@ window.CATALOG = {
 const C = {
   bedroom: [
     // Bed on the INSIDE (west) interior wall — the exterior east wall runs a little
-    // off-square and the corner windows take the north/east, so the headboard goes on
-    // the true wall. Queen + frame, two nightstands flanking, facing the windows.
-    p("rug_8x10",    420, 138),
-    p("bed_queen",   408, 138, 90),     // headboard on the west wall, foot toward the windows
-    p("nightstand",  384, 96,  90),
-    p("nightstand",  384, 180, 90),
+    // off-square and the windows take the north/east, so the headboard goes on the
+    // true wall. Group sits 12" north so the door path stays clear; low dresser
+    // under the east window per the design brief.
+    p("rug_8x10",    428, 128, 90),
+    p("bed_queen",   408, 124, 90),     // headboard on the west wall, foot toward the windows
+    p("nightstand",  384, 82,  90),
+    p("nightstand",  384, 166, 90),
+    p("dresser",     498, 150, 90),     // low dresser under the east window
   ],
   bedroomDesk: [
     // Same inside-wall queen + two nightstands, plus a compact desk in the NE corner
-    // tucked under the corner windows with a task chair (the "Bedroom Office" layout).
-    p("rug_8x10",    420, 138),
-    p("bed_queen",   408, 138, 90),
-    p("nightstand",  384, 96,  90),
-    p("nightstand",  384, 180, 90),
-    p("desk_compact",466, 82),          // desk in the NE corner under the corner windows
+    // tucked under the window with a task chair (the "Bedroom Office" layout).
+    p("rug_8x10",    428, 128, 90),
+    p("bed_queen",   408, 124, 90),
+    p("nightstand",  384, 82,  90),
+    p("nightstand",  384, 166, 90),
+    p("desk_compact",466, 82),          // desk under the bedroom window
     p("task_chair",  466, 112),         // task chair / Aeron in front
+    p("dresser",     498, 150, 90),     // low dresser under the east window
   ],
   wic: [
     p("wic_shelf",   356, 370, 90),     // double-hang along the WIC's west wall…
     p("wic_shelf",   356, 400, 90),
-    p("wic_shelf",   404, 370, 90),     // …and the east wall
-    p("wic_shelf",   149, 282, -33),    // coat/linen closet in the angled cluster
+    p("wic_shelf",   404, 394, 90),     // …and the east wall, south of the door swing
+    p("wic_shelf",   172, 275, 15),     // coat/linen closet in the angled cluster
   ],
   dining: [
-    p("rug_5x8",     262, 268),
-    p("dining6",     262, 268),
-    p("dining_chair",234, 248, 180), p("dining_chair",262, 248, 180), p("dining_chair",290, 248, 180),
-    p("dining_chair",234, 288),      p("dining_chair",262, 288),      p("dining_chair",290, 288),
+    // Pulled north of the island so its south side stays a ~27" serving/buffet
+    // aisle (the island IS the dinner-party sideboard); 3 north + 2 end chairs,
+    // the 6th pulls up from the desk or island side for parties.
+    p("rug_5x8",     262, 256, 90),
+    p("dining6",     262, 258),
+    p("dining_chair",234, 228, 180), p("dining_chair",262, 228, 180), p("dining_chair",290, 228, 180),
+    p("dining_chair",216, 258, 90),  p("dining_chair",308, 258, -90),
   ],
   balcony: [
     p("out_coffee",  266, 36),
     p("out_chair",   230, 36,  90),
     p("out_chair",   302, 36, -90),
     // cluster of greenery massed in the far-right (east) corner of the balcony
-    p("plant",       480, 18),
+    p("plant",       480, 22),
     p("plant",       480, 42),
     p("plant",       462, 58),
     p("plant",       458, 26),
     p("plant",       440, 44),
-    p("plant",       444, 18),
+    p("plant",       444, 22),
   ],
   livingSectional: [
     // TV zone: wall-mounted TV (media console) on the east wall, L-sectional
@@ -240,8 +252,8 @@ const C = {
     p("side_table",  152, 108),
     p("plant",        80,  95),         // greenery at the window corner
     p("bookshelf",   361, 184, 90),     // books on the bedroom wall, below the TV
-    p("bookshelf",   350, 270, 90),     // low spine at the hall opening
-    p("bookshelf",   133, 180, 57),     // shelf against the angled bath wall
+    p("bookshelf",   366, 294),         // backed onto the stair box, facing the hall
+    p("bookshelf",   105, 209, 23),     // shelf against the angled bath wall
     p("plant",       335, 205),
   ],
   livingTwoSofa: [
@@ -252,18 +264,18 @@ const C = {
     p("armchair",    150, 120, 30),
     p("console_tv",  360, 130, 90),
     p("bookshelf",   361, 184, 90),
-    p("bookshelf",   350, 270, 90),
+    p("bookshelf",   366, 294),
     p("plant",       338, 196),
   ],
   livingFacing: [
     p("rug_8x10",    240, 162),
     p("sofa3",       240, 116),         // north sofa, faces in
-    p("loveseat",    240, 210, 180),    // south sofa, faces in
+    p("loveseat",    240, 200, 180),    // south sofa, faces in
     p("coffee_table",240, 162),
     p("armchair",    158, 162, 90),     // end chair toward the TV
     p("console_tv",  360, 130, 90),
     p("bookshelf",   361, 184, 90),
-    p("bookshelf",   350, 270, 90),
+    p("bookshelf",   366, 294),
     p("plant",       338, 196),
   ],
   livingReading: [
@@ -274,8 +286,8 @@ const C = {
     p("coffee_table",252, 162),
     p("console_tv",  360, 130, 90),
     p("bookshelf",   361, 184, 90),     // books on the bedroom wall…
-    p("bookshelf",   350, 270, 90),     // …a spine at the hall opening…
-    p("bookshelf",   133, 180, 57),     // …and along the angled bath wall
+    p("bookshelf",   366, 294),         // …backed onto the stair box…
+    p("bookshelf",   105, 209, 23),     // …and along the angled bath wall
     p("plant",       330, 118),
   ],
   livingEntertainer: [
@@ -285,43 +297,44 @@ const C = {
     p("armchair",    323, 200, -90),
     p("coffee_table",325, 162),
     p("console_tv",  360, 130, 90),
-    p("bookshelf",   350, 270, 90),
+    p("bookshelf",   366, 294),
     p("plant",       338, 118),
   ],
   diningLarge: [
-    p("rug_6x9",     258, 258, 90),
-    p("dining8",     258, 258),
-    p("dining_chair",228, 236, 180), p("dining_chair",258, 236, 180), p("dining_chair",288, 236, 180),
-    p("dining_chair",228, 280),      p("dining_chair",258, 280),      p("dining_chair",288, 280),
-    p("dining_chair",210, 258, 90),  p("dining_chair",306, 258, -90),
+    // 96" table for the Entertainer — same north-of-island placement; seats 8
+    // for parties (extra chairs pull up), 5 set out day-to-day.
+    p("rug_6x9",     266, 254, 90),
+    p("dining8",     266, 258),
+    p("dining_chair",230, 228, 180), p("dining_chair",266, 228, 180), p("dining_chair",302, 228, 180),
+    p("dining_chair",214, 258, 90),  p("dining_chair",318, 258, -90),
   ],
-  // office INSIDE the enclosed roof landing (the stair-bulkhead room), tucked into
-  // the NE corner against the window — sheltered & climate-controlled, not exposed
+  // office INSIDE the enclosed roof landing (the stair bulkhead), in the west
+  // strip beside the down-flight — sheltered & climate-controlled, not exposed
   roofOffice: [
-    p("desk_compact",386, 332),         // 42"×20" — fits the ~48" landing bay with margin
-    p("monitor",     386, 328),         // on the desk, against the north wall/window
-    p("task_chair",  386, 366),         // Aeron-sized; tucks under, base sits ~14" proud
-    p("file_cabinet",398, 392),         // mobile pedestal down the east wall
-    p("bookshelf",   402, 420, 90),     // slim shelving down the east wall
+    p("desk_compact",358, 464, 90),     // desk across the south end of the strip
+    p("monitor",     352, 464, 90),     // on the desk
+    p("task_chair",  358, 428),         // Aeron-sized; tucks under, base sits ~14" proud
+    p("file_cabinet",346, 394),         // pedestal against the west wall
+    p("bookshelf",   404, 478),         // shelving on the south wall, past the stair
   ],
   roofTerrace: [
     // lounge conversation (NW)
-    p("rug_round",   150, 150),
-    p("dining_round",150, 150),
-    p("out_chair",   108, 150,  90), p("out_chair", 192, 150, -90),
-    p("out_chair",   150, 108, 180), p("out_chair", 150, 192),
-    // sun loungers (W)
-    p("out_lounge",  175, 250, 10),
-    p("out_lounge",  175, 330, 10),
+    p("rug_round",   185, 210),
+    p("dining_round",185, 210),
+    p("out_chair",   143, 210,  90), p("out_chair", 227, 210, -90),
+    p("out_chair",   185, 168, 180), p("out_chair", 185, 252),
+    // sun loungers (SW, along the angled edge)
+    p("out_lounge",  150, 295, 10),
+    p("out_lounge",  215, 330, 10),
     // dining (NE)
-    p("out_dining",  370, 150),
-    p("out_chair",   322, 150,  90), p("out_chair", 418, 150, -90),
-    p("out_chair",   370, 104, 180), p("out_chair", 370, 196),
+    p("out_dining",  390, 190),
+    p("out_chair",   342, 190,  90), p("out_chair", 438, 190, -90),
+    p("out_chair",   390, 144, 180), p("out_chair", 390, 236),
     // grill + greenery
-    p("grill",        95, 330),
-    p("plant",        60, 250),
-    p("planter",     420, 360),
-    p("planter",     150,  90),         // lounge backdrop / wood element
+    p("grill",       255, 330),
+    p("plant",       135, 240),
+    p("planter",     230, 142),
+    p("planter",     300, 405),         // by the angled parapet
   ],
 };
 // full roof = office nook in the landing + terrace; bedroom-office layout drops the office
@@ -334,7 +347,7 @@ const oneBed = (living, dining=C.dining, bedroom=C.bedroom) =>
 window.PRESETS = {
   suggested: {
     name: "Feng Shui · Sectional",
-    desc: "Recommended — command-position bed, L-sectional + TV wall, dining for 6.",
+    desc: "Recommended — bed on the inside wall, L-sectional + TV wall, dining for 6.",
     main: oneBed(C.livingSectional), roof: [ ...C.roof ],
   },
   twoSofa: {
@@ -354,12 +367,12 @@ window.PRESETS = {
   },
   entertainer: {
     name: "Entertainer",
-    desc: "Sectional, extra lounge chairs and a table for 8 — built for dinners.",
+    desc: "Sectional, lounge chairs and a 96\" table — seats 8 for parties, 6 every day.",
     main: oneBed(C.livingEntertainer, C.diningLarge), roof: [ ...C.roof ],
   },
   bedroomOffice: {
     name: "Bedroom Office",
-    desc: "Desk in the bedroom (bed still in command position) — keeps work out of the living room; roof landing left open.",
+    desc: "Desk in the bedroom by the window — keeps work out of the living room; roof landing left open.",
     main: oneBed(C.livingSectional, C.dining, C.bedroomDesk), roof: [ ...C.roofTerrace ],
   },
 };

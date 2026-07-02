@@ -41,7 +41,7 @@ everything touchable. Modern with soul.
   black/cane, a couple upholstered) — the "collected" look. Low bowl + taper candles.
 - **Kitchen:** it's already walnut + white quartz — style only. Brass hardware accents, a
   single piece of art leaned on the counter, one olive/ceramic moment, warm under-cabinet light.
-- **Bedroom:** **walnut platform bed** (command position, east wall), dark-wood nightstands,
+- **Bedroom:** **walnut platform bed** on the inside (west) wall — the one solid wall, dark-wood nightstands,
   two **mushroom lamps**, linen bedding in cream/taupe with one tobacco or forest accent, a
   large piece of art over the bed, low dresser under the corner window.
 - **Art & objects:** gallery hang (one large + small clusters), ceramic vases, stacked art
