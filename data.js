@@ -225,6 +225,7 @@ const C = {
     p("dining6",     262, 258),
     p("dining_chair",234, 228, 180), p("dining_chair",262, 228, 180), p("dining_chair",290, 228, 180),
     p("dining_chair",216, 258, 90),  p("dining_chair",308, 258, -90),
+    p("dining_chair",262, 292),      // 6th seat, south side — pulls up from the buffet aisle for dinners
   ],
   balcony: [
     p("out_coffee",  266, 36),
@@ -255,6 +256,25 @@ const C = {
     p("bookshelf",   366, 294),         // backed onto the stair box, facing the hall
     p("bookshelf",   105, 209, 23),     // shelf against the angled bath wall
     p("plant",       335, 205),
+  ],
+  livingFengShui: [
+    // Feng Shui command layout (consultant): the sofa backs WEST — not the SW
+    // entry — so arriving chi rides its flank into the room instead of hitting
+    // furniture; it faces the TV on the solid bedroom wall. The sculptural lounge
+    // chair sits in the NW window light; the "host" chair commands the widest
+    // sweep of the room. Bookshelves double as cures at the two poison corners
+    // (the stair box and the angled bath face); plants soften both.
+    p("console_tv",  360, 150, 90),     // TV on the solid bedroom wall (behind the bed's foot-half)
+    p("rug_8x10",    255, 145, 90),
+    p("sofa3",       225, 145, 270),    // back west, faces east to the TV
+    p("coffee_table",291, 145),         // ~18" off the sofa seat
+    p("armchair",    324, 180, 225),    // host seat — widest command of the room
+    p("armchair",    125, 128, -25),    // NW window lounge (the shearling chair)
+    p("side_table",  108, 155),
+    p("bookshelf",   358, 290),         // cures the stair-box corner
+    p("bookshelf",   105, 209, 23),     // book run on the angled bath face
+    p("plant",        78,  95),         // NW corner (Helpful People) + softens the bay
+    p("plant",       340, 286),         // cures the stair-box poison corner
   ],
   livingTwoSofa: [
     p("rug_8x10",    235, 162),
@@ -346,9 +366,9 @@ const oneBed = (living, dining=C.dining, bedroom=C.bedroom) =>
 
 window.PRESETS = {
   suggested: {
-    name: "Feng Shui · Sectional",
-    desc: "Recommended — bed on the inside wall, L-sectional + TV wall, dining for 6.",
-    main: oneBed(C.livingSectional), roof: [ ...C.roof ],
+    name: "Feng Shui · Command",
+    desc: "Consultant's layout — sofa off the entry so chi flows in, host chair commanding the room, dining for 6, poison corners cured.",
+    main: oneBed(C.livingFengShui), roof: [ ...C.roof ],
   },
   twoSofa: {
     name: "L-Sofas",

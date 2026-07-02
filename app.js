@@ -1161,8 +1161,20 @@ function suggestionsHTML(){
     <li><strong>Entry / "mouth of chi":</strong> the front door opens onto the angled entry hall — keep it bright, uncluttered, and give it a clear landing spot (console + mirror, but the mirror should <em>not</em> face the door straight on, or it pushes chi back out). A small rug and good light "invite" energy in.</li>
     <li><strong>Command position elsewhere:</strong> on the roof landing, angle the <strong>desk so you face the terrace/open view, with a wall behind your back</strong>, not your back to the stairs. Same principle as the bed — see what's coming.</li>
     <li><strong>Five elements &amp; balance:</strong> the home is heavy on <em>wood</em> (oak floors, walnut kitchen) and <em>metal/water</em> (glass, city views). Warm it with <em>fire</em> (candles, warm lighting, a few red/terracotta accents) and <em>earth</em> (ceramics, stone, the terrace planters) so it doesn't feel cold. The blush wall already adds gentle fire/earth.</li>
-    <li><strong>Flow:</strong> the open living/dining is great for chi, but keep a clear, curving path from the entry to the balcony doors — don't block the sightline with the sofa back. Round/soft-edged coffee and dining tables ease the "sharp chi" of a long rectangular room.</li>
-    <li><strong>Terrace:</strong> abundant plants = growth and vitality; just keep them healthy (remove anything dead/dried promptly). A water feature in the north/east of the terrace can support career/wealth if you want one.</li>
+    <li><strong>Flow &amp; the "command sofa":</strong> in the <em>Feng Shui · Command</em> layout the sofa backs to the <strong>west wall</strong> (not the SW entry), so arriving chi rides its flank into the room instead of hitting furniture — and the open path from the door to the balcony glass stays clear. The angled <strong>island screens the stove/range from the front door</strong> (you never want the cook startled with their back to the entry). Round/soft-edged tables ease the "sharp chi" of the angled walls.</li>
+    <li><strong>Poison arrows, cured:</strong> the angled bath-cluster wall and the stair-box corner both throw "sharp chi" at the seating — the layout parks a <strong>bookshelf + a plant at each</strong> to soften and redirect it. Keep a round-leaf plant (no spiky specimens indoors) at both.</li>
+    <li><strong>Bagua quick map</strong> (north = the balcony/glass side): <em>Career/N</em> → the balcony (charcoal + brass + a small water feature); <em>Wealth/SE</em> → the WIC (a jade/pothos + walnut shelving + a valet tray); <em>Relationships/SW</em> → lean into the blush wall with paired objects; <em>Fame/S</em> → the kitchen (one burnt-orange or rust ceramic moment + bright task light).</li>
+    <li><strong>Terrace:</strong> abundant plants = growth and vitality; keep them healthy (remove anything dried promptly). A low recirculating <strong>water feature on the north/Career edge</strong>, flowing toward the interior, supports career/wealth.</li>
+  </ul>
+
+  <h3 style="margin-top:14px">🛍️ Cures shopping list (warm-modern, on-brief)</h3>
+  <ul>
+    <li><strong>Reflective range backsplash</strong> (brushed stainless or antiqued-mirror, aged-brass frame) so the cook regains command and "doubles the burners."</li>
+    <li><strong>Bedroom door-reflecting mirror</strong> — one framed brass/bronze mirror angled to catch the doorway from the pillow (never facing the bed straight on).</li>
+    <li><strong>Two bath-door mirrors</strong> — full-length on the <em>outside</em> of both bath doors (walnut/brass frame) to "erase" the baths from the relationship + wealth areas.</li>
+    <li><strong>Faceted crystal sphere</strong> hung in the entry pinch to slow and circulate the rushing chi.</li>
+    <li><strong>Pairs for the SW marriage corner</strong> — two candlesticks, a paired artwork, two ceramic vessels.</li>
+    <li><strong>Aged-brass table/mushroom lamps + candles</strong> — layered warm "fire" that keeps chi lifted after dark.</li>
   </ul>
 
   <p class="lede" style="margin-top:18px">Everything in the planner is to scale and draggable. Try the sectional vs. two-sofa options, slide the dining table along the room, and see what leaves the best flow to the balcony doors. Your layout auto-saves on this device.</p>
