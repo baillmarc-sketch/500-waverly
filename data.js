@@ -23,7 +23,7 @@ window.FLOORPLAN = {
     // ~14° with the galley OPEN to the living room. WIC sits south of the stairs.
     areas: [
       { kind: "indoor",  poly: [[68,70],[509,70],[509,346],[416,346],[416,408],[348,428],[176,384],[56,196]],
-        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 235, ly: 150 },
+        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 330, ly: 200 },
       { kind: "outdoor", poly: [[213,10],[509,10],[509,70],[213,70]],
         label: "Balcony", dim: "24'8\" × 5'0\"", lx: 370, ly: 33 },
     ],
@@ -43,8 +43,8 @@ window.FLOORPLAN = {
       [62,204,150,242],     // bath's living-side wall (~23°)
       [178,254,208,270],    // CL block juts NE past the sliding bath door
       [208,270,176,384],    // CL + W/D face toward the entry hall
-      [147,248,147,290],    // bath | CL divider
-      [136,287,190,302],    // CL | W/D divider
+      [150,242,107,272],    // bath | CL divider (wall to facade)
+      [199,302,121,297],    // CL | W/D divider (wall to facade)
       // WIC — south wing, below the stairs
       [348,352,416,352],[348,352,348,408],
     ],
@@ -70,31 +70,31 @@ window.FLOORPLAN = {
       // angled OPEN galley kitchen (~14°, per the listing): sink island faces the
       // living room — no wall on that side — tall fridge return ties it to the
       // range run along the angled south facade.
-      { kind:"island",   x:243, y:302, w:80,  h:40, rot:14 },       // waterfall peninsula w/ sink
+      { kind:"island",   x:247, y:316, w:80,  h:40, rot:14 },       // waterfall peninsula — east end meets the return
       { kind:"counter",  x:217, y:388, w:95,  h:18, rot:14 },       // range run on the angled wall
       { kind:"appliance",x:230, y:385, w:30,  h:14, rot:14, label:"" },  // range / cooktop
-      { kind:"counter",  x:314, y:332, w:17,  h:56, rot:14 },       // tall-cabinet return to the peninsula
-      { kind:"appliance",x:315, y:336, w:15,  h:22, rot:14, label:"R" }, // fridge in the return
+      { kind:"counter",  x:303, y:343, w:17,  h:56, rot:14 },       // tall-cabinet return: peninsula down to the counter
+      { kind:"appliance",x:304, y:352, w:15,  h:22, rot:14, label:"R" }, // fridge in the return
       // guest bathroom (in the tapered SW wedge)
-      { kind:"tub",      x:88,  y:209, w:30,  h:58, rot:-33 },      // tub along the facade wall
-      { kind:"vanity",   x:109, y:224, w:26,  h:12, rot:23 },       // basin against the living-side wall
-      { kind:"toilet",   x:135, y:250, rot:-33 },
+      { kind:"tub",      x:107, y:222, w:28,  h:50, rot:-67 },      // tub along the bath's inner wall
+      { kind:"vanity",   x:128, y:234, w:24,  h:12, rot:23 },       // basin against the living-side wall
+      { kind:"toilet",   x:122, y:254, rot:-67 },
       // stacked W/D in the cluster's south room
-      { kind:"wd",       x:155, y:308, w:34,  h:40, rot:16, label:"" },
+      { kind:"wd",       x:148, y:305, w:34,  h:40, rot:-33, label:"" },
       // en-suite bath: shower at the south end, toilet + vanity along the east
       { kind:"shower",   x:430, y:290, w:42,  h:48 },
       { kind:"vanity",   x:490, y:255, w:16,  h:38 },
       { kind:"toilet",   x:481, y:240 },
     ],
     labels: [
-      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:455, y:178 },
-      { text:"Kitchen",         sub:"9'10\" × 8'2\"",  x:262, y:356 },
+      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:438, y:182 },
+      { text:"Kitchen",         sub:"9'10\" × 8'2\"",  x:272, y:372 },
       { text:"WIC",             sub:"",                x:382, y:382 },
       { text:"CL",              sub:"",                x:467, y:210 },
       { text:"Bath",            sub:"",                x:455, y:316 },
-      { text:"Bath",            sub:"",                x:115, y:252 },
-      { text:"CL",              sub:"",                x:172, y:278 },
-      { text:"W/D",             sub:"",                x:162, y:330 },
+      { text:"Bath",            sub:"",                x:118, y:240 },
+      { text:"CL",              sub:"",                x:160, y:283 },
+      { text:"W/D",             sub:"",                x:165, y:336 },
       { text:"Entry",           sub:"",                x:214, y:370 },
     ],
   },
@@ -127,7 +127,7 @@ window.FLOORPLAN = {
       { kind:"planters", x:508, y:255, w:18,  h:105 },
     ],
     labels: [
-      { text:"Landing", sub:"office nook", x:358, y:336 },
+      { text:"Landing", sub:"office nook", x:358, y:392 },
     ],
   },
 };
@@ -215,7 +215,7 @@ const C = {
     p("wic_shelf",   356, 370, 90),     // double-hang along the WIC's west wall…
     p("wic_shelf",   356, 400, 90),
     p("wic_shelf",   404, 394, 90),     // …and the east wall, south of the door swing
-    p("wic_shelf",   172, 275, 15),     // coat/linen closet in the angled cluster
+    p("wic_shelf",   152, 281, -57),    // coat/linen closet in the angled cluster
   ],
   dining: [
     // Pulled north of the island so its south side stays a ~27" serving/buffet
@@ -247,10 +247,10 @@ const C = {
     p("rug_8x10",    240, 162),
     p("sectional",   228, 160, 270),    // L faces east toward the TV
     p("coffee_table",310, 160),         // ~16" seat-to-table gap, centred on the sofa
-    p("armchair",    150, 142, -20),    // reading pair by the west windows
-    p("armchair",    112, 105,  25),
-    p("side_table",  152, 108),
-    p("plant",        80,  95),         // greenery at the window corner
+    p("armchair",    150, 145, -20),    // reading pair by the west windows
+    p("armchair",    108, 102,  25),
+    p("side_table",  150, 105),
+    p("plant",        78,  92),         // greenery at the window corner
     p("bookshelf",   361, 184, 90),     // books on the bedroom wall, below the TV
     p("bookshelf",   366, 294),         // backed onto the stair box, facing the hall
     p("bookshelf",   105, 209, 23),     // shelf against the angled bath wall
@@ -314,7 +314,7 @@ const C = {
     p("desk_compact",358, 464, 90),     // desk across the south end of the strip
     p("monitor",     352, 464, 90),     // on the desk
     p("task_chair",  358, 428),         // Aeron-sized; tucks under, base sits ~14" proud
-    p("file_cabinet",346, 394),         // pedestal against the west wall
+    p("file_cabinet",346, 368),         // pedestal against the west wall
     p("bookshelf",   404, 478),         // shelving on the south wall, past the stair
   ],
   roofTerrace: [

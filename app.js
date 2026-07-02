@@ -335,14 +335,14 @@ function drawWorld(pl){
   // fixtures
   for (const f of (pl.fixtures||[])) drawFixture(f);
 
-  // labels first, so furniture reads on top (they kept stamping across the bed)
-  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
-  for (const l of (pl.labels||[])) drawLabel(l);
-
   // furniture — rugs/decor first (solid:false), then solids
   const arr = items();
   const order = [...arr].sort((a,b)=>(cat(a.type).solid===false?0:1)-(cat(b.type).solid===false?0:1));
   for (const it of order) drawPiece(it);
+
+  // labels on top, with a floor-coloured halo, positioned in furniture-free spots
+  for (const a of pl.areas) if (a.label) drawAreaLabel(a);
+  for (const l of (pl.labels||[])) drawLabel(l);
 }
 
 /* Export the CURRENT floor as a clean, high-res PNG (no selection/measure/grid
