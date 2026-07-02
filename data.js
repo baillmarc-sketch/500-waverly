@@ -199,6 +199,7 @@ const C = {
     p("nightstand",  384, 82,  90),
     p("nightstand",  384, 166, 90),
     p("dresser",     498, 150, 90),     // low dresser under the east window
+    p("plant",       398, 84),          // fills the NW glass corner
   ],
   bedroomDesk: [
     // Same inside-wall queen + two nightstands, plus a compact desk in the NE corner
@@ -270,22 +271,27 @@ const C = {
     p("coffee_table",291, 145),         // ~18" off the sofa seat
     p("armchair",    324, 180, 225),    // host seat — widest command of the room
     p("armchair",    125, 128, -25),    // NW window lounge (the shearling chair)
-    p("side_table",  108, 155),
+    p("side_table",  102, 162),
     p("bookshelf",   358, 290),         // cures the stair-box corner
     p("bookshelf",   105, 209, 23),     // book run on the angled bath face
     p("plant",        78,  95),         // NW corner (Helpful People) + softens the bay
     p("plant",       340, 286),         // cures the stair-box poison corner
   ],
   livingTwoSofa: [
-    p("rug_8x10",    235, 162),
-    p("sofa3",       215, 126),
-    p("loveseat",    300, 172, -90),
-    p("coffee_table",245, 162),
-    p("armchair",    150, 120, 30),
+    // Decorator "Two-Sofa Conversation": sofa + loveseat in an L around a central
+    // table, an accent chair closing the third side — conversation-first, TV in view.
     p("console_tv",  360, 130, 90),
+    p("rug_8x10",    235, 162),
+    p("sofa3",       220, 120),         // north sofa, faces south into the group
+    p("loveseat",    298, 168, -90),    // east loveseat, faces west (sees the TV)
+    p("armchair",    165, 192, 40),     // SW accent chair closes the U
+    p("coffee_table",245, 160),
+    p("side_table",  292, 122),         // lamp, between sofa and loveseat
+    p("plant",        78,  95),         // NW glass corner
     p("bookshelf",   361, 184, 90),
     p("bookshelf",   366, 294),
-    p("plant",       338, 196),
+    p("bookshelf",   105, 209, 23),     // book run on the angled bath wall
+    p("plant",       338, 200),
   ],
   livingFacing: [
     p("rug_8x10",    240, 162),
@@ -302,7 +308,7 @@ const C = {
     p("rug_8x10",    245, 162),
     p("sofa3",       180, 162, 270),    // faces east toward the TV
     p("armchair",    278, 122, 200),
-    p("armchair",    278, 202, 160),
+    p("armchair",    274, 192, 160),
     p("coffee_table",252, 162),
     p("console_tv",  360, 130, 90),
     p("bookshelf",   361, 184, 90),     // books on the bedroom wall…
@@ -311,22 +317,27 @@ const C = {
     p("plant",       330, 118),
   ],
   livingEntertainer: [
-    p("rug_8x10",    245, 168),
-    p("sectional",   245, 162, 180),
-    p("armchair",    130, 120, -30),
-    p("armchair",    323, 200, -90),
-    p("coffee_table",325, 162),
+    // Decorator "Entertainer for 8": deep sectional + two pull-up lounge chairs.
     p("console_tv",  360, 130, 90),
-    p("bookshelf",   366, 294),
+    p("rug_8x10",    245, 168),
+    p("sectional",   245, 162, 180),   // deep L, opens toward TV + room center
+    p("armchair",    130, 120, -30),   // NW window lounge
+    p("armchair",    330, 190, -90),   // pull-up chair near the dining edge
+    p("coffee_table",325, 162),
+    p("side_table",  120, 160),        // floor/table lamp corner
+    p("plant",        78,  95),
     p("plant",       338, 118),
+    p("bookshelf",   361, 184, 90),
+    p("bookshelf",   366, 294),
   ],
   diningLarge: [
-    // 96" table for the Entertainer — same north-of-island placement; seats 8
-    // for parties (extra chairs pull up), 5 set out day-to-day.
-    p("rug_6x9",     266, 254, 90),
-    p("dining8",     266, 258),
-    p("dining_chair",230, 228, 180), p("dining_chair",266, 228, 180), p("dining_chair",302, 228, 180),
-    p("dining_chair",214, 258, 90),  p("dining_chair",318, 258, -90),
+    // 96" table set for 8 — 5 daily, the south "party row" pulls up from the buffet
+    // aisle for dinners (the island's south counter is the sideboard).
+    p("rug_6x9",     266, 248, 90),
+    p("dining8",     266, 248),
+    p("dining_chair",230, 218, 180), p("dining_chair",266, 218, 180), p("dining_chair",302, 218, 180),
+    p("dining_chair",206, 248, 90),  p("dining_chair",326, 248, -90),
+    p("dining_chair",230, 278),      p("dining_chair",266, 278),      p("dining_chair",302, 278),
   ],
   // office INSIDE the enclosed roof landing (the stair bulkhead), in the west
   // strip beside the down-flight — sheltered & climate-controlled, not exposed
@@ -370,9 +381,14 @@ window.PRESETS = {
     desc: "Consultant's layout — sofa off the entry so chi flows in, host chair commanding the room, dining for 6, poison corners cured.",
     main: oneBed(C.livingFengShui), roof: [ ...C.roof ],
   },
+  gallery: {
+    name: "Gallery Sectional",
+    desc: "Decorator's pick — low bouclé L on the TV wall, shearling chair in the window light, books as a gallery of spines.",
+    main: oneBed(C.livingSectional), roof: [ ...C.roof ],
+  },
   twoSofa: {
-    name: "L-Sofas",
-    desc: "Sofa + loveseat in an L — flexible, easy to rearrange for parties.",
+    name: "Two-Sofa Conversation",
+    desc: "Sofa + loveseat in an L around a central table, accent chair closing the third side — conversation-first.",
     main: oneBed(C.livingTwoSofa), roof: [ ...C.roof ],
   },
   facing: {
@@ -386,8 +402,8 @@ window.PRESETS = {
     main: oneBed(C.livingReading), roof: [ ...C.roof ],
   },
   entertainer: {
-    name: "Entertainer",
-    desc: "Sectional, lounge chairs and a 96\" table — seats 8 for parties, 6 every day.",
+    name: "Entertainer for 8",
+    desc: "Deep sectional, pull-up lounge chairs and a 96\" table set for 8 — the island is the buffet.",
     main: oneBed(C.livingEntertainer, C.diningLarge), roof: [ ...C.roof ],
   },
   bedroomOffice: {
@@ -396,7 +412,7 @@ window.PRESETS = {
     main: oneBed(C.livingSectional, C.dining, C.bedroomDesk), roof: [ ...C.roofTerrace ],
   },
 };
-window.PRESET_ORDER = ["suggested", "twoSofa", "facing", "reading", "entertainer", "bedroomOffice"];
+window.PRESET_ORDER = ["suggested", "gallery", "twoSofa", "facing", "reading", "entertainer", "bedroomOffice"];
 
 /* the seed layout used on first load / reset */
 window.DEFAULT_LAYOUT = { main: window.PRESETS.suggested.main, roof: window.PRESETS.suggested.roof };
