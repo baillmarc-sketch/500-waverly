@@ -12,123 +12,119 @@ const p = (type, x, y, rot = 0) => ({ type, x, y, rot });   // center x,y in inc
 
 /* =================== FLOORS =================== */
 window.FLOORPLAN = {
-  /* -------------------------------------------------- LOWER / MAIN LEVEL */
+  /* -------------------------------------------------- LOWER / MAIN LEVEL
+     Re-traced from scratch off the Compass plan @ 1.38 px/inch, owner tape
+     overrides applied (living 24'11" wide, bedroom 11'11" x 10'0" to the CL).
+     Origin: bedroom NE interior corner = (509,70); balcony along the top.   */
   main: {
     label: "Main Level",
-    // Re-traced 1:1 against the Compass listing plan (balcony-on-top orientation,
-    // matching this model). Key geometry: near-square NW corner; the west wall
-    // leans slightly OUT going south (room widens toward the guest bath); the
-    // whole SW wing is ANGLED — the guest bath/CL/W-D cluster runs at ~57° along
-    // the facade, the entry sits on the angled face, and the kitchen wing tilts
-    // ~14° with the galley OPEN to the living room. WIC sits south of the stairs.
     areas: [
-      { kind: "indoor",  poly: [[68,70],[509,70],[509,346],[416,346],[416,408],[348,428],[176,384],[56,196]],
-        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 330, ly: 200 },
-      { kind: "outdoor", poly: [[213,10],[509,10],[509,70],[213,70]],
-        label: "Balcony", dim: "24'8\" × 5'0\"", lx: 370, ly: 33 },
+      { kind: "indoor",
+        poly: [[61,70],[509,70],[509,335],[415,335],[415,436],[363,436],[363,419],[324,419],[22,295],[61,211]],
+        //     NW      NE       suite SE  bath SW   WIC SE    WIC S-step step-N  kitchen S  entry/SW  wing NW
+        label: "Living / Dining", dim: "24'11\" × 15'9\"", lx: 195, ly: 150 },
+      { kind: "outdoor", poly: [[205,10],[500,10],[500,70],[205,70]],
+        label: "Balcony", dim: "24'8\" × 5'0\"", lx: 352, ly: 38 },
     ],
     walls: [
-      // primary bedroom box — 10'0" deep to the door, per tape + plan
-      [368,70,368,190],[368,190,509,190],
-      // angled wall by the stairs — the bedroom door opens here
-      [368,190,343,204],
-      // bedroom CL (reach-in) over the en-suite, east column
-      [455,190,455,230],[455,230,509,230],
-      // en-suite bath — narrowed to the east column (x455-509) so the WALK-IN CLOSET
-      // fits beside it: bedroom + WIC + bath are ONE suite behind the bedroom's wall
-      [455,230,455,346],[455,346,509,346],
-      // WIC — inside the suite: below the bedroom, west of the bath, east of the stairs
-      [390,190,390,346],[390,346,455,346],
-      // stair box — kitchen wraps its west side, hall to the east, WIC below
-      [342,300,390,300],[342,300,342,352],[390,300,390,352],
-      // guest bath + CL + W/D: a tapered wedge along the SW facade (shallow at the
-      // bath, deeper at the closets), matching the plan — not a uniform strip
-      [62,204,150,242],     // bath's living-side wall (~23°)
-      [178,254,208,270],    // CL block juts NE past the sliding bath door
-      [208,270,176,384],    // CL + W/D face toward the entry hall
-      [150,242,107,272],    // bath | CL divider (wall to facade)
-      [199,302,121,297],    // CL | W/D divider (wall to facade)
+      [363,70,363,260],   // living|bedroom divider (suite door gap painted out at y216-248)
+      [363,260,377,260],  // jog from divider to the corridor wall
+      [377,260,377,340],  // stair-shaft east wall / suite corridor west wall
+      [333,340,377,340],  // stair mid-landing south wall = WIC north wall
+      [333,340,333,393],  // WIC west wall (kitchen fridge column backs onto it)
+      [333,393,324,419],  // angled return, WIC wall down to the kitchen facade corner
+      [415,190,509,190],  // bedroom south wall = CL front (69" slider gap in it)
+      [415,190,415,335],  // suite west wall: CL + bath vs corridor/WIC (bath slider gap in it)
+      [415,230,509,230],  // CL | en-suite bath divider
+      [61,211,194,274],   // guest-bath north wall, angled along the living room (slider gap in it)
+      [194,274,157,350],  // guest CL + W/D east wall, corner down to the entry's north jamb
+      [142,249,113,332],  // guest bath | CL divider (perpendicular to the facade)
+      [125,299,174,315],  // guest CL | W/D divider (parallel to the facade)
     ],
     windows: [
-      [100,70,188,70],   // living glass, west of the balcony
-      [213,70,296,70],   // living glass (balcony door notch beyond)
-      [424,70,470,70],   // bedroom glass
-      [509,152,509,186], // bedroom east window
+      [97,70,170,70],     // living glass, west of the balcony
+      [209,70,255,70],    // balcony-front glass, west run
+      [281,70,322,70],    // balcony-front glass, east run (to the living balcony door)
+      [413,70,467,70],    // bedroom north window (under the balcony's east end)
+      [509,150,509,185],  // bedroom east window
     ],
     doors: [
-      { x:178, y:385, r:35, a0:180, a1:264, gap:[178,385,213,394] },            // entry (~36", on the angled SW face)
-      { x:300, y:70,  r:32, a0:92,  a1:178, gap:[300,70,334,70] },              // balcony door
-      { x:342, y:204, r:30, a0:8,   a1:98,  gap:[368,190,341,205] },            // bedroom (angled wall, swings into the hall)
-      { x:408, y:190, r:28, a0:8,   a1:98,  gap:[408,190,438,190] },            // WIC (from the bedroom)
-      { x:455, y:288, r:26, a0:182, a1:272, gap:[455,262,455,292] },            // en-suite bath (from the WIC)
-      { x:468, y:190, r:24, a0:8,   a1:98,  gap:[468,190,498,190] },            // bedroom CL (reach-in)
-      { x:150, y:242, r:0,  a0:0,   a1:0,   gap:[150,242,178,254] },            // guest bath — SLIDING door (r:0)
-      { x:204, y:284, r:22, a0:-80, a1:10, gap:[204,284,198,300] },             // coat CL (opens to the entry hall)
-      { x:184, y:354, r:22, a0:-80, a1:10, gap:[184,354,179,372] },             // W/D closet (opens to the entry hall)
+      { x:185, y:362, r:30, a0:203, a1:293, gap:[157,350,185,362] }, // ENTRY — 30" on the angled SW facade, swings in
+      { x:322, y:70,  r:28, a0:5,   a1:90,  gap:[322,70,350,70] },   // balcony door, living side (west of the pier)
+      { x:413, y:70,  r:29, a0:92,  a1:178, gap:[384,70,413,70] },   // balcony door, bedroom side (east of the pier)
+      { x:363, y:248, r:32, a0:272, a1:355, gap:[363,216,363,248] }, // PRIMARY SUITE door in the divider, swings into the suite
+      { x:431, y:190, r:0,  a0:0,   a1:0,   gap:[431,190,500,190] }, // bedroom CL — 69" sliding pair facing the bedroom
+      { x:415, y:237, r:0,  a0:0,   a1:0,   gap:[415,237,415,264] }, // en-suite bath — pocket/slider off the suite corridor
+      { x:113, y:235, r:0,  a0:0,   a1:0,   gap:[113,235,137,247] }, // guest bath — slider in the angled living-side wall
+      { x:179, y:305, r:26, a0:-65, a1:25,  gap:[190,281,179,305] }, // guest CL — swings east into the entry vestibule
+      { x:164, y:336, r:25, a0:-64, a1:26,  gap:[175,314,164,336] }, // W/D closet — swings east into the entry vestibule
     ],
     fixtures: [
-      { kind:"stairs",   x:342, y:300, w:48,  h:52, rot:90, dir:"up", label:"UP" },
-      // angled OPEN galley kitchen (~14°, per the listing): sink island faces the
-      // living room — no wall on that side — tall fridge return ties it to the
-      // range run along the angled south facade.
-      { kind:"island",   x:247, y:316, w:80,  h:40, rot:14 },       // waterfall peninsula — east end meets the return
-      { kind:"counter",  x:217, y:388, w:95,  h:18, rot:14 },       // range run on the angled wall
-      { kind:"appliance",x:230, y:385, w:30,  h:14, rot:14, label:"" },  // range / cooktop
-      { kind:"counter",  x:303, y:343, w:17,  h:56, rot:14 },       // tall-cabinet return: peninsula down to the counter
-      { kind:"appliance",x:304, y:352, w:15,  h:22, rot:14, label:"R" }, // fridge in the return
-      // guest bathroom (in the tapered SW wedge)
-      { kind:"tub",      x:107, y:222, w:28,  h:50, rot:-67 },      // tub along the bath's inner wall
-      { kind:"vanity",   x:128, y:234, w:24,  h:12, rot:23 },       // basin against the living-side wall
-      { kind:"toilet",   x:122, y:254, rot:-67 },
-      // stacked W/D in the cluster's south room
-      { kind:"wd",       x:148, y:305, w:34,  h:40, rot:-33, label:"" },
-      // en-suite bath (east column): shower at the south, vanity + toilet on the east
-      { kind:"shower",   x:463, y:298, w:42,  h:46 },
-      { kind:"vanity",   x:495, y:250, w:12,  h:34 },
-      { kind:"toilet",   x:474, y:242 },
+      // stair: straight flight, entered from the living/kitchen side at the north,
+      // ascending SOUTH to the mid-landing (switchback continues in the roof bulkhead)
+      { kind:"stairs",   x:334, y:262, w:43, h:78, rot:180, dir:"up", label:"UP" },
+      // kitchen — CONNECTED U at the wing's 22° angle (owner photos):
+      { kind:"island",   x:254, y:290, w:66,  h:41, rot:22 },             // waterfall peninsula, sink faces the living room
+      { kind:"appliance",x:288, y:305, w:24,  h:20, rot:22, label:"DW" }, // dishwasher at the peninsula's east end
+      { kind:"counter",  x:305, y:339, w:16,  h:34, rot:22 },             // tall return tying peninsula → fridge column
+      { kind:"appliance",x:311, y:360, w:15,  h:30, rot:22, label:"R" },  // tall fridge column, recessed against the WIC wall
+      { kind:"counter",  x:190, y:363, w:125, h:25, rot:22 },             // range run along the angled facade
+      { kind:"appliance",x:210, y:353, w:30,  h:24, rot:22, label:"" },   // range / cooktop
+      { kind:"appliance",x:255, y:373, w:22,  h:16, rot:22, label:"MIC" },// microwave east of the range
+      // guest bath (angled wing): tub on the NW wall, basin + toilet on the facade
+      { kind:"tub",      x:47,  y:218, w:30,  h:60, rot:25 },
+      { kind:"vanity",   x:60,  y:287, w:30,  h:16, rot:22 },
+      { kind:"toilet",   x:101, y:306, rot:202 },
+      // stacked W/D in the wing's south room
+      { kind:"wd",       x:118, y:306, w:28,  h:30, rot:22, label:"" },
+      // en-suite: shower full-width at the south, vanity + toilet on the east wall
+      { kind:"shower",   x:423, y:300, w:59,  h:35 },
+      { kind:"vanity",   x:482, y:262, w:27,  h:26 },
+      { kind:"toilet",   x:488, y:247, rot:90 },
     ],
     labels: [
-      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:438, y:182 },
-      { text:"Kitchen",         sub:"9'10\" × 8'2\"",  x:272, y:372 },
-      { text:"WIC",             sub:"",                x:421, y:272 },
-      { text:"CL",              sub:"",                x:483, y:210 },
-      { text:"Bath",            sub:"",                x:478, y:308 },
-      { text:"Bath",            sub:"",                x:118, y:240 },
-      { text:"CL",              sub:"",                x:160, y:283 },
-      { text:"W/D",             sub:"",                x:165, y:336 },
-      { text:"Entry",           sub:"",                x:214, y:370 },
+      { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:436, y:125 },
+      { text:"Kitchen",         sub:"9'10\" × 8'2\"",   x:237, y:349 },
+      { text:"WIC",             sub:"",                 x:374, y:390 },
+      { text:"CL",              sub:"",                 x:462, y:210 },
+      { text:"Bath",            sub:"",                 x:443, y:282 },
+      { text:"Bath",            sub:"",                 x:97,  y:262 },
+      { text:"CL",              sub:"",                 x:160, y:287 },
+      { text:"W/D",             sub:"",                 x:146, y:331 },
+      { text:"Entry",           sub:"",                 x:215, y:345 },
     ],
   },
 
-  /* -------------------------------------------------- UPPER / ROOF LEVEL */
+  /* -------------------------------------------------- UPPER / ROOF LEVEL
+     Same coordinate frame as main (registered via the stair flight), so the
+     bulkhead provably stacks: DN flight 340-374 x 268-332 sits inside the
+     lower UP flight 334-377 x 262-340.                                       */
   roof: {
     label: "Roof Deck",
-    // Sized to the plan: terrace 33'6" × 25'3" at the deepest point beside the
-    // bulkhead; angled SW edge; the tall stair bulkhead (96×195) PROTRUDES south
-    // of the terrace and stacks directly over the main level's stair shaft.
     areas: [
-      { kind: "outdoor", poly: [[125,129],[527,129],[527,377],[432,377],[432,294],[336,294],[336,437],[125,344]],
-        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 250, ly: 232 },
-      { kind: "indoor",  poly: [[336,294],[432,294],[432,489],[336,489]],
-        label: "", dim: "", lx: 384, ly: 470 },
+      { kind: "outdoor",
+        poly: [[93,33],[473,33],[473,266],[387,266],[387,183],[291,183],[291,328],[93,230]],
+        //     NW      NE       SE        band W    bulk NE   bulk NW   bulk SW→  angled parapet
+        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 200, ly: 125 },
+      { kind: "indoor",  poly: [[291,183],[387,183],[387,379],[291,379]],
+        label: "", dim: "", lx: 339, ly: 360 },                       // stair bulkhead
     ],
     walls: [
-      [380,294,380,430],   // stair divider inside the bulkhead
+      [291,306,338,306],  // guard stub from the west wall to the stair cheek
+      [338,306,338,379],  // stair cheek wall enclosing the lower return flight / void
     ],
-    windows: [
-      [344,294,372,294],   // landing window looking over the terrace (water tower)
-    ],
+    windows: [],          // the plan shows no glazing ticks on the bulkhead
     doors: [
-      { x:336, y:317, r:26, a0:2, a1:88, gap:[336,317,336,349] },  // terrace door, west wall of the bulkhead
+      { x:291, y:208, r:33, a0:2, a1:88, gap:[291,208,291,241] },     // terrace door, bulkhead west wall, swings into the landing
     ],
     fixtures: [
-      { kind:"stairs",   x:384, y:302, w:44, h:150, dir:"down", label:"DN" },  // stacks over the lower flight
-      { kind:"planters", x:140, y:135, w:100, h:18 },
-      { kind:"planters", x:300, y:135, w:100, h:18 },
-      { kind:"planters", x:508, y:255, w:18,  h:105 },
+      { kind:"stairs",   x:340, y:268, w:34, h:64, dir:"down", label:"DN" }, // descends south — exactly over the lower flight
+      { kind:"planters", x:102, y:40,  w:101, h:16 },                 // north parapet, west run
+      { kind:"planters", x:369, y:40,  w:98,  h:16 },                 // north parapet, east run
+      { kind:"planters", x:449, y:164, w:18,  h:97 },                 // east strip column
     ],
     labels: [
-      { text:"Landing", sub:"office nook", x:358, y:392 },
+      { text:"Landing", sub:"", x:339, y:228 },
     ],
   },
 };
