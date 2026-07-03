@@ -12,7 +12,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const STORE_KEY = "waverly-ph4-layout-v2";   // bump to discard stale layouts after geometry changes
 const SNAP = 2;            // position snap, inches
 const ROT_SNAP = 15;      // rotation snap, degrees
-const WALL = 5;           // wall thickness, inches
+const WALL = 7;           // wall thickness, inches (plans exaggerate poché)
 const SIDEBAR_W = 300;    // desktop catalog width, px
 const MOBILE = 760;       // breakpoint, px
 
@@ -290,9 +290,9 @@ function render(){
 function drawWorld(pl){
   // soft drop shadow under the floor plate
   ctx.save();
-  ctx.shadowColor = "rgba(60,45,30,.28)";
-  ctx.shadowBlur = 26/state.scale*8;
-  ctx.shadowOffsetY = 8;
+  ctx.shadowColor = "rgba(60,45,30,.18)";
+  ctx.shadowBlur = 20;
+  ctx.shadowOffsetY = 6;
   for (const a of pl.areas){ pathPoly(a.poly); ctx.fillStyle = "#000"; ctx.fill(); }
   ctx.restore();
 
@@ -307,26 +307,33 @@ function drawWorld(pl){
 
   if (state.showGrid) drawGrid();
 
-  // perimeter: walls (indoor) / rail (outdoor)
+  // perimeter: walls (indoor) / rail (outdoor) — heavy near-black poché like a
+  // printed plan, so the shape "snaps" instantly
   for (const a of pl.areas){
     pathPoly(a.poly, true);
     if (a.kind === "outdoor"){
-      ctx.lineWidth = 7; ctx.strokeStyle = "#b9b09c"; ctx.stroke();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = "#8d8674"; ctx.stroke();
+      ctx.lineWidth = 7; ctx.strokeStyle = "#8d8674"; ctx.stroke();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = "#5f584a"; ctx.stroke();
     } else {
-      ctx.lineWidth = WALL; ctx.lineJoin="round"; ctx.strokeStyle = "#39322b"; ctx.stroke();
+      ctx.lineWidth = WALL; ctx.lineJoin="round"; ctx.strokeStyle = "#221c15"; ctx.stroke();
     }
   }
 
-  // interior walls
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.lineWidth = WALL; ctx.strokeStyle = "#39322b";
+  // interior walls (square caps: free ends read as wall stubs, not pills)
+  ctx.lineCap = "square"; ctx.lineJoin = "round";
+  ctx.lineWidth = WALL; ctx.strokeStyle = "#221c15";
   for (const w of (pl.walls||[])){ ctx.beginPath(); ctx.moveTo(w[0],w[1]); ctx.lineTo(w[2],w[3]); ctx.stroke(); }
+  ctx.lineCap = "round";
 
-  // windows over walls
+  // windows: classic plan glyph — white break in the wall + two thin frame lines
   for (const w of (pl.windows||[])){
-    ctx.lineWidth = WALL+2.5; ctx.strokeStyle = "#f3e7d2"; ctx.beginPath(); ctx.moveTo(w[0],w[1]); ctx.lineTo(w[2],w[3]); ctx.stroke();
-    ctx.lineWidth = 2; ctx.strokeStyle = "#7fa6c4"; ctx.beginPath(); ctx.moveTo(w[0],w[1]); ctx.lineTo(w[2],w[3]); ctx.stroke();
+    const dx=w[2]-w[0], dy=w[3]-w[1], L=Math.hypot(dx,dy)||1;
+    const nx=-dy/L*(WALL/2-1), ny=dx/L*(WALL/2-1);
+    ctx.lineWidth = WALL+2; ctx.strokeStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(w[0],w[1]); ctx.lineTo(w[2],w[3]); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = "#7d7263";
+    ctx.beginPath(); ctx.moveTo(w[0]+nx,w[1]+ny); ctx.lineTo(w[2]+nx,w[3]+ny); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w[0]-nx,w[1]-ny); ctx.lineTo(w[2]-nx,w[3]-ny); ctx.stroke();
   }
 
   // doors
@@ -492,8 +499,8 @@ function drawWoodGrain(poly){
   ctx.save(); pathPoly(poly); ctx.clip();
   let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   for (const [x,y] of poly){ minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y); }
-  ctx.strokeStyle = "rgba(150,118,78,.10)"; ctx.lineWidth = 0.8;
-  for (let y=Math.ceil(minY/7)*7; y<=maxY; y+=7){ ctx.beginPath(); ctx.moveTo(minX,y); ctx.lineTo(maxX,y); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(150,118,78,.06)"; ctx.lineWidth = 0.8;
+  for (let y=Math.ceil(minY/12)*12; y<=maxY; y+=12){ ctx.beginPath(); ctx.moveTo(minX,y); ctx.lineTo(maxX,y); ctx.stroke(); }
   ctx.restore();
 }
 function drawGrid(){
@@ -506,19 +513,20 @@ function drawGrid(){
 
 /* ---- labels ---- */
 // floor-coloured halo keeps text legible where furniture or wood grain sits near it
-function haloText(text, x, y){
-  ctx.strokeStyle = "#f3e7d2"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+function haloText(text, x, y, halo){
+  ctx.strokeStyle = halo || "#f3e7d2"; ctx.lineWidth = 4; ctx.lineJoin = "round";
   ctx.strokeText(text, x, y);
   ctx.fillText(text, x, y);
 }
 function drawAreaLabel(a){
   ctx.save();
+  const halo = a.kind === "outdoor" ? "#e7eadf" : "#f3e7d2";
   ctx.fillStyle = "#5a5046"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.font = "800 14px Inter, sans-serif";
-  haloText(a.label.toUpperCase(), a.lx, a.ly);
+  haloText(a.label.toUpperCase(), a.lx, a.ly, halo);
   if (a.dim && state.showDims){
     ctx.font = "600 11px Inter, sans-serif"; ctx.fillStyle="#8a7f70";
-    haloText(a.dim, a.lx, a.ly+15);
+    haloText(a.dim, a.lx, a.ly+15, halo);
   }
   ctx.restore();
 }
@@ -548,7 +556,7 @@ function drawDoor(d){
   if (!d.r && d.gap){
     const dx = d.gap[2]-d.gap[0], dy = d.gap[3]-d.gap[1], L = Math.hypot(dx,dy)||1;
     const nx = -dy/L*4, ny = dx/L*4;   // 4" offset to one side of the wall line
-    ctx.lineCap = "round"; ctx.strokeStyle = "#a89a85"; ctx.lineWidth = 2.4;
+    ctx.lineCap = "round"; ctx.strokeStyle = "#5f574b"; ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(d.gap[0]+nx, d.gap[1]+ny);
     ctx.lineTo(d.gap[0]+nx+dx*0.9, d.gap[1]+ny+dy*0.9);
@@ -556,12 +564,12 @@ function drawDoor(d){
     ctx.restore();
     return;
   }
-  // swing arc + leaf so the doorway reads clearly
+  // swing arc (light) + leaf (dark, matches walls) so the doorway reads clearly
   ctx.lineCap = "round";
-  ctx.strokeStyle = "#a89a85"; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#b3a68e"; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(d.x, d.y, d.r, d.a0*Math.PI/180, d.a1*Math.PI/180); ctx.stroke();
   const a = d.a1*Math.PI/180;
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "#221c15"; ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.r*Math.cos(a), d.y + d.r*Math.sin(a)); ctx.stroke();
   ctx.restore();
 }
@@ -644,10 +652,12 @@ function drawFixture(f){
       ctx.strokeStyle="#bdb09b"; ctx.lineWidth=1;
       const steps=7;
       for (let i=1;i<steps;i++){ const yy=f.y+(f.h/steps)*i; ctx.beginPath(); ctx.moveTo(f.x,yy); ctx.lineTo(f.x+f.w,yy); ctx.stroke(); }
-      ctx.fillStyle="#8a7f70"; ctx.font="700 9px Inter"; ctx.textAlign="center"; ctx.textBaseline="middle";
-      const ay = f.dir==="up"? f.y+10 : f.y+f.h-10;
-      ctx.fillText(f.dir==="up"?"↑":"↓", f.x+f.w/2, ay);
-      ctx.fillText(f.label||"", f.x+f.w/2, f.y+f.h/2);
+      // run-direction arrow through the treads (plan convention)
+      const cx=f.x+f.w/2, y0=f.y+6, y1=f.y+f.h-6;
+      const tip = f.dir==="up" ? y0 : y1, tail = f.dir==="up" ? y1 : y0, sgn = f.dir==="up" ? 1 : -1;
+      ctx.strokeStyle="#8a7f70"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(cx,tail); ctx.lineTo(cx,tip); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-4,tip+sgn*6); ctx.lineTo(cx,tip); ctx.lineTo(cx+4,tip+sgn*6); ctx.stroke();
       break;
     }
     case "planters": {
@@ -676,20 +686,23 @@ function drawPiece(it){
   ctx.lineJoin="round";
   if (c.solid !== false){                       // soft drop shadow for real furniture
     const lifted = (it === state.selected && mode === "drag");
-    ctx.shadowColor = "rgba(50,38,24,.30)";
-    ctx.shadowBlur = lifted ? 16 : 6;
-    ctx.shadowOffsetY = lifted ? 9 : 3;
+    ctx.shadowColor = "rgba(50,38,24,.20)";
+    ctx.shadowBlur = lifted ? 16 : 4;
+    ctx.shadowOffsetY = lifted ? 9 : 2;
   }
   drawShape(ctx, c.render, w, h, it.color || c.fill, { warn });
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.restore();
 
-  // upright label — only once zoomed enough that names don't collide with room labels
-  if (c.solid !== false && Math.min(c.w,c.h)*state.scale > 48){
+  // name labels only on large pieces, only when properly zoomed in — chairs and
+  // nightstands never label (their text turned into overlapping spam at plan zoom)
+  if (c.solid !== false && Math.min(c.w,c.h) >= 36 && Math.min(c.w,c.h)*state.scale > 110){
     ctx.save();
     ctx.fillStyle="rgba(35,30,25,.62)"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.font = "600 8px Inter, sans-serif";
     const name = shortName(c.name);
+    ctx.strokeStyle="rgba(251,246,236,.9)"; ctx.lineWidth=2.5; ctx.lineJoin="round";
+    ctx.strokeText(name, it.x, it.y);
     ctx.fillText(name, it.x, it.y);
     ctx.restore();
   }
@@ -701,7 +714,7 @@ function shortName(n){
 /* generic shape drawer — centered at 0,0, size w×h in current units */
 function drawShape(g, render, w, h, fill, opt={}){
   const hw=w/2, hh=h/2;
-  const stroke = opt.warn ? "#c2553f" : "rgba(45,35,25,.55)";
+  const stroke = opt.warn ? "#c2553f" : "rgba(45,35,25,.7)";
   const lw = 1.4;
   g.lineWidth = lw;
   g.strokeStyle = stroke;
@@ -1130,7 +1143,7 @@ function suggestionsHTML(){
 
   <h2>🖥️ Roof landing — the office nook</h2>
   <ul>
-    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the strip beside the down-flight, by the window with the water-tower view.</li>
+    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the enclosed nook beside the down-flight.</li>
     <li>By my read the clear floor beside the stair is roughly <strong>48" wide</strong> — enough for a 48" desk against the wall with a rolling chair in front (a desk + chair wants about <strong>48" × 54"</strong> of footprint). It's snug but workable; <strong>verify the tile count</strong> (looks like 12" tiles) when you have the keys so we can lock the exact spot.</li>
     <li>Since it's inside you can use normal furniture — no weatherproofing. Add a slim <strong>shelf</strong> down the side wall and a power source, and it's a real work-from-home nook.</li>
     <li><strong>Your Aeron fits.</strong> A Size B is ~27"×27" with the arms ~26" off the floor, so it tucks under any flat-top desk (~28" underside) — arms clear, no drawer box in the way. Tucked, the back + base sit ~14" proud, so the desk+chair reads about <strong>42"×34"</strong> parked and ~48" when you roll out. I've dropped a <strong>Compact Desk (42"×20")</strong> + an <strong>Aeron-sized task chair</strong> into the nook so the fit is to scale.</li>
