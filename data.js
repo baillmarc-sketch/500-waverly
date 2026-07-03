@@ -105,7 +105,7 @@ window.FLOORPLAN = {
       { kind: "outdoor",
         poly: [[93,33],[473,33],[473,266],[387,266],[387,183],[291,183],[291,328],[93,230]],
         //     NW      NE       SE        band W    bulk NE   bulk NW   bulk SW→  angled parapet
-        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 200, ly: 125 },
+        label: "Terrace", dim: "33'6\" × 25'3\"", lx: 285, ly: 95 },
       { kind: "indoor",  poly: [[291,183],[387,183],[387,379],[291,379]],
         label: "", dim: "", lx: 339, ly: 360 },                       // stair bulkhead
     ],
@@ -116,6 +116,7 @@ window.FLOORPLAN = {
     windows: [],          // the plan shows no glazing ticks on the bulkhead
     doors: [
       { x:291, y:208, r:33, a0:2, a1:88, gap:[291,208,291,241] },     // terrace door, bulkhead west wall, swings into the landing
+      { x:297, y:306, r:26, a0:92, a1:178, gap:[297,306,323,306] },   // office nook door through the guard stub
     ],
     fixtures: [
       { kind:"stairs",   x:340, y:268, w:34, h:64, dir:"down", label:"DN" }, // descends south — exactly over the lower flight
@@ -187,185 +188,161 @@ window.CATALOG = {
 /* =================== LAYOUT BUILDING BLOCKS =================== */
 const C = {
   bedroom: [
-    // Bed on the INSIDE (west) interior wall — the exterior east wall runs a little
-    // off-square and the windows take the north/east, so the headboard goes on the
-    // true wall. Group sits 12" north so the door path stays clear; low dresser
-    // under the east window per the design brief.
-    p("rug_8x10",    428, 128, 90),
-    p("bed_queen",   408, 124, 90),     // headboard on the west wall, foot toward the windows
-    p("nightstand",  384, 82,  90),
-    p("nightstand",  384, 166, 90),
-    p("dresser",     498, 150, 90),     // low dresser under the east window
-    p("plant",       398, 84),          // fills the NW glass corner
+    // Queen headboard on the inside wall (the living|bedroom divider, x363) —
+    // group clears the balcony-door swing (x384-413) and the CL slider (y190).
+    p("rug_8x10",    418, 132, 90),
+    p("bed_queen",   405, 132, 90),     // headboard flush to the divider, foot to the windows
+    p("nightstand",  374, 88,  90),
+    p("nightstand",  374, 175, 90),
+    p("dresser",     498, 130, 90),     // low dresser under the east window, clear of the slider
+    p("plant",       485, 80),
   ],
   bedroomDesk: [
-    // Same inside-wall queen + two nightstands, plus a compact desk in the NE corner
-    // tucked under the window with a task chair (the "Bedroom Office" layout).
-    p("rug_8x10",    428, 128, 90),
-    p("bed_queen",   408, 124, 90),
-    p("nightstand",  384, 82,  90),
-    p("nightstand",  384, 166, 90),
-    p("desk_compact",466, 82),          // desk under the bedroom window
-    p("task_chair",  466, 112),         // task chair / Aeron in front
-    p("dresser",     498, 150, 90),     // low dresser under the east window
+    // Same bed group + compact desk under the north window, east of the balcony door.
+    p("rug_8x10",    418, 132, 90),
+    p("bed_queen",   405, 132, 90),
+    p("nightstand",  374, 88,  90),
+    p("nightstand",  374, 175, 90),
+    p("desk_compact",460, 82),          // under the bedroom window (x413-467)
+    p("task_chair",  460, 112),
+    p("dresser",     498, 130, 90),
   ],
   wic: [
-    p("wic_shelf",   399, 236, 90),     // double-hang along the WIC's west wall…
-    p("wic_shelf",   399, 310, 90),
-    p("wic_shelf",   446, 232, 90),     // …and the east wall (clear of the bath door)
-    p("wic_shelf",   152, 281, -57),    // coat/linen closet in the angled guest cluster
+    p("wic_shelf",   340, 368, 90),     // double-hang down the WIC west wall…
+    p("wic_shelf",   340, 404, 90),
+    p("wic_shelf",   408, 390, 90),     // …and the east wall, south of the corridor mouth
+    p("wic_shelf",   152, 288, 25),     // coat/linen shelf in the guest-wing CL
   ],
   dining: [
-    // Pulled north of the island so its south side stays a ~27" serving/buffet
-    // aisle (the island IS the dinner-party sideboard); 3 north + 2 end chairs,
-    // the 6th pulls up from the desk or island side for parties.
-    p("rug_5x8",     262, 256, 90),
-    p("dining6",     262, 258),
-    p("dining_chair",234, 228, 180), p("dining_chair",262, 228, 180), p("dining_chair",290, 228, 180),
-    p("dining_chair",216, 258, 90),  p("dining_chair",308, 258, -90),
-    p("dining_chair",262, 292),      // 6th seat, south side — pulls up from the buffet aisle for dinners
+    // North of the island (its counter = the party buffet); 3 north + 2 ends,
+    // the 6th pulls up on the island side for dinners.
+    p("rug_5x8",     250, 240, 90),
+    p("dining6",     250, 242),
+    p("dining_chair",218, 213, 180), p("dining_chair",250, 213, 180), p("dining_chair",282, 213, 180),
+    p("dining_chair",204, 242, 90),  p("dining_chair",296, 242, -90),
+    p("dining_chair",240, 269),
   ],
   balcony: [
-    p("out_coffee",  266, 36),
-    p("out_chair",   230, 36,  90),
-    p("out_chair",   302, 36, -90),
-    // cluster of greenery massed in the far-right (east) corner of the balcony
-    p("plant",       480, 22),
-    p("plant",       480, 42),
-    p("plant",       462, 58),
-    p("plant",       458, 26),
-    p("plant",       440, 44),
-    p("plant",       444, 22),
-  ],
-  livingSectional: [
-    // TV zone: wall-mounted TV (media console) on the east wall, L-sectional
-    // facing it with the coffee table 16" in front; the angled window wall (NW)
-    // stays clear for light — reading chairs sit just inside it, books go on the
-    // solid WIC wall (the room's one long interior wall).
-    p("console_tv",  360, 130, 90),     // TV mounted on the east wall, above the door
-    p("rug_8x10",    240, 162),
-    p("sectional",   228, 160, 270),    // L faces east toward the TV
-    p("coffee_table",310, 160),         // ~16" seat-to-table gap, centred on the sofa
-    p("armchair",    150, 145, -20),    // reading pair by the west windows
-    p("armchair",    108, 102,  25),
-    p("side_table",  150, 105),
-    p("plant",        78,  92),         // greenery at the window corner
-    p("bookshelf",   361, 184, 90),     // books on the bedroom wall, below the TV
-    p("bookshelf",   366, 294),         // backed onto the stair box, facing the hall
-    p("bookshelf",   105, 209, 23),     // shelf against the angled bath wall
-    p("plant",       335, 205),
+    p("out_coffee",  254, 38),
+    p("out_chair",   219, 38,  90),
+    p("out_chair",   289, 38, -90),
+    // greenery massed at the east end, clear of both balcony doors
+    p("plant",       470, 25),
+    p("plant",       470, 47),
+    p("plant",       452, 58),
+    p("plant",       448, 28),
+    p("plant",       430, 45),
+    p("plant",       434, 20),
   ],
   livingFengShui: [
-    // Feng Shui command layout (consultant): the sofa backs WEST — not the SW
-    // entry — so arriving chi rides its flank into the room instead of hitting
-    // furniture; it faces the TV on the solid bedroom wall. The sculptural lounge
-    // chair sits in the NW window light; the "host" chair commands the widest
-    // sweep of the room. Bookshelves double as cures at the two poison corners
-    // (the stair box and the angled bath face); plants soften both.
-    p("console_tv",  360, 150, 90),     // TV on the solid bedroom wall (behind the bed's foot-half)
-    p("rug_8x10",    255, 145, 90),
-    p("sofa3",       225, 145, 270),    // back west, faces east to the TV
-    p("coffee_table",291, 145),         // ~18" off the sofa seat
-    p("armchair",    324, 180, 225),    // host seat — widest command of the room
-    p("armchair",    125, 128, -25),    // NW window lounge (the shearling chair)
-    p("side_table",  102, 162),
-    p("bookshelf",   358, 290),         // cures the stair-box corner
-    p("bookshelf",   105, 209, 23),     // book run on the angled bath face
-    p("plant",        78,  95),         // NW corner (Helpful People) + softens the bay
-    p("plant",       340, 286),         // cures the stair-box poison corner
+    // Command layout: sofa backs WEST (off the entry path) facing the TV on the
+    // divider; host chair with the widest sweep; lounge chair in the NW light;
+    // shelves + plants cure the stair corner and the angled guest-bath wall.
+    p("console_tv",  355, 130, 90),     // TV on the divider, north of the suite door
+    p("rug_8x10",    240, 150, 90),
+    p("sofa3",       200, 150, 270),    // back west, faces east
+    p("coffee_table",266, 150),
+    p("armchair",    320, 178, 225),    // host seat
+    p("armchair",    110, 110,  25),    // NW window lounge
+    p("side_table",  140, 105),
+    p("bookshelf",   355, 196, 90),     // divider, south of the TV
+    p("bookshelf",   159, 246, 25),     // along the angled guest-bath wall
+    p("plant",        75,  88),
+    p("plant",       330, 252),         // softens the stair corner
+  ],
+  livingSectional: [
+    // Gallery Sectional: low L on the TV wall, lounge chair in the window light.
+    p("console_tv",  355, 130, 90),
+    p("rug_8x10",    240, 150, 90),
+    p("sectional",   200, 144, 270),    // L opens east toward the TV
+    p("coffee_table",280, 150),
+    p("armchair",    100, 105,  25),
+    p("side_table",  132, 100),
+    p("bookshelf",   355, 196, 90),
+    p("bookshelf",   159, 246, 25),
+    p("plant",        75,  88),
+    p("plant",       330, 252),
   ],
   livingTwoSofa: [
-    // Decorator "Two-Sofa Conversation": sofa + loveseat in an L around a central
-    // table, an accent chair closing the third side — conversation-first, TV in view.
-    p("console_tv",  360, 130, 90),
-    p("rug_8x10",    235, 162),
-    p("sofa3",       220, 120),         // north sofa, faces south into the group
-    p("loveseat",    298, 168, -90),    // east loveseat, faces west (sees the TV)
-    p("armchair",    165, 192, 40),     // SW accent chair closes the U
-    p("coffee_table",245, 160),
-    p("side_table",  292, 122),         // lamp, between sofa and loveseat
-    p("plant",        78,  95),         // NW glass corner
-    p("bookshelf",   361, 184, 90),
-    p("bookshelf",   366, 294),
-    p("bookshelf",   105, 209, 23),     // book run on the angled bath wall
-    p("plant",       338, 200),
+    // Two-sofa conversation L with an accent chair closing the third side.
+    p("console_tv",  355, 130, 90),
+    p("rug_8x10",    235, 150, 90),
+    p("sofa3",       210, 120),         // north sofa faces in
+    p("loveseat",    300, 160, -90),    // east loveseat sees the TV
+    p("armchair",    160, 196,  40),
+    p("coffee_table",245, 158),
+    p("side_table",  292, 112),
+    p("bookshelf",   355, 196, 90),
+    p("bookshelf",   159, 246, 25),
+    p("plant",        75,  88),
   ],
   livingFacing: [
-    p("rug_8x10",    240, 162),
-    p("sofa3",       240, 116),         // north sofa, faces in
-    p("loveseat",    240, 200, 180),    // south sofa, faces in
-    p("coffee_table",240, 162),
-    p("armchair",    158, 162, 90),     // end chair toward the TV
-    p("console_tv",  360, 130, 90),
-    p("bookshelf",   361, 184, 90),
-    p("bookshelf",   366, 294),
-    p("plant",       338, 196),
+    p("rug_8x10",    240, 148, 90),
+    p("sofa3",       240, 112),         // north sofa, faces in
+    p("loveseat",    240, 178, 180),    // south sofa, faces in
+    p("coffee_table",240, 146),
+    p("armchair",    158, 146,  90),
+    p("console_tv",  355, 130, 90),
+    p("bookshelf",   355, 196, 90),
+    p("plant",        75,  88),
   ],
   livingReading: [
-    p("rug_8x10",    245, 162),
-    p("sofa3",       180, 162, 270),    // faces east toward the TV
-    p("armchair",    278, 122, 200),
-    p("armchair",    274, 192, 160),
-    p("coffee_table",252, 162),
-    p("console_tv",  360, 130, 90),
-    p("bookshelf",   361, 184, 90),     // books on the bedroom wall…
-    p("bookshelf",   366, 294),         // …backed onto the stair box…
-    p("bookshelf",   105, 209, 23),     // …and along the angled bath wall
-    p("plant",       330, 118),
+    p("rug_8x10",    240, 150, 90),
+    p("sofa3",       185, 150, 270),    // faces east toward the TV
+    p("armchair",    270, 112, 200),
+    p("armchair",    275, 180, 160),
+    p("coffee_table",243, 150),
+    p("console_tv",  355, 130, 90),
+    p("bookshelf",   355, 196, 90),
+    p("bookshelf",   159, 246, 25),
+    p("plant",       322, 100),
   ],
   livingEntertainer: [
-    // Decorator "Entertainer for 8": deep sectional + two pull-up lounge chairs.
-    p("console_tv",  360, 130, 90),
-    p("rug_8x10",    245, 168),
-    p("sectional",   245, 162, 180),   // deep L, opens toward TV + room center
-    p("armchair",    130, 120, -30),   // NW window lounge
-    p("armchair",    330, 190, -90),   // pull-up chair near the dining edge
-    p("coffee_table",325, 162),
-    p("side_table",  120, 160),        // floor/table lamp corner
-    p("plant",        78,  95),
-    p("plant",       338, 118),
-    p("bookshelf",   361, 184, 90),
-    p("bookshelf",   366, 294),
+    // Deep sectional facing east + pull-up chairs; pairs with the 96" table.
+    p("console_tv",  355, 130, 90),
+    p("rug_8x10",    235, 150, 90),
+    p("sectional",   200, 144, 270),
+    p("coffee_table",270, 150),
+    p("armchair",    300, 105, 135),
+    p("armchair",    320, 190, -90),
+    p("plant",        75,  88),
+    p("bookshelf",   355, 196, 90),
   ],
   diningLarge: [
-    // 96" table set for 8 — 5 daily, the south "party row" pulls up from the buffet
-    // aisle for dinners (the island's south counter is the sideboard).
-    p("rug_6x9",     266, 248, 90),
-    p("dining8",     266, 248),
-    p("dining_chair",230, 218, 180), p("dining_chair",266, 218, 180), p("dining_chair",302, 218, 180),
-    p("dining_chair",206, 248, 90),  p("dining_chair",326, 248, -90),
-    p("dining_chair",230, 278),      p("dining_chair",266, 278),      p("dining_chair",302, 278),
+    // 96" table for 8 — 5 out daily, the south row pulls up from the buffet aisle.
+    p("rug_6x9",     250, 240, 90),
+    p("dining8",     250, 242),
+    p("dining_chair",214, 212, 180), p("dining_chair",250, 212, 180), p("dining_chair",286, 212, 180),
+    p("dining_chair",188, 242, 90),  p("dining_chair",312, 242, -90),
+    p("dining_chair",214, 272),      p("dining_chair",250, 272),      p("dining_chair",286, 272),
   ],
-  // office INSIDE the enclosed roof landing (the stair bulkhead), in the west
-  // strip beside the down-flight — sheltered & climate-controlled, not exposed
+  // office in the roof bulkhead's enclosed SW nook (x291-338, y306-379)
   roofOffice: [
-    p("desk_compact",358, 464, 90),     // desk across the south end of the strip
-    p("monitor",     352, 464, 90),     // on the desk
-    p("task_chair",  358, 428),         // Aeron-sized; tucks under, base sits ~14" proud
-    p("file_cabinet",346, 368),         // pedestal against the west wall
-    p("bookshelf",   404, 478),         // shelving on the south wall, past the stair
+    p("desk_compact",302, 352, 90),     // desk down the west wall
+    p("monitor",     298, 352, 90),
+    p("task_chair",  324, 346),
+    p("file_cabinet",330, 370),         // SE corner, clear of the nook door swing
+    p("plant",       302, 194),         // greets you at the landing
   ],
   roofTerrace: [
-    // lounge conversation (NW)
-    p("rug_round",   185, 210),
-    p("dining_round",185, 210),
-    p("out_chair",   143, 210,  90), p("out_chair", 227, 210, -90),
-    p("out_chair",   185, 168, 180), p("out_chair", 185, 252),
-    // sun loungers (SW, along the angled edge)
-    p("out_lounge",  150, 295, 10),
-    p("out_lounge",  215, 330, 10),
-    // dining (NE)
-    p("out_dining",  390, 190),
-    p("out_chair",   342, 190,  90), p("out_chair", 438, 190, -90),
-    p("out_chair",   390, 144, 180), p("out_chair", 390, 236),
+    // lounge conversation (NW, inside the planter runs)
+    p("rug_round",   175, 140),
+    p("dining_round",175, 140),
+    p("out_chair",   133, 140,  90), p("out_chair", 217, 140, -90),
+    p("out_chair",   175,  98, 180), p("out_chair", 175, 182),
+    // sun loungers along the angled SW parapet
+    p("out_lounge",  215, 205, 10),
+    p("out_lounge",  270, 250, 10),
+    // al-fresco dining (NE)
+    p("out_dining",  395, 120),
+    p("out_chair",   351, 120,  90), p("out_chair", 439, 120, -90),
+    p("out_chair",   395,  78, 180), p("out_chair", 395, 162),
     // grill + greenery
-    p("grill",       255, 330),
-    p("plant",       135, 240),
-    p("planter",     230, 142),
-    p("planter",     300, 405),         // by the angled parapet
+    p("grill",       430, 220),
+    p("plant",       110, 215),
+    p("planter",     255, 150),
   ],
 };
-// full roof = office nook in the landing + terrace; bedroom-office layout drops the office
 C.roof = [ ...C.roofOffice, ...C.roofTerrace ];
 
 /* =================== PRESETS =================== */

@@ -696,7 +696,7 @@ function drawPiece(it){
 
   // name labels only on large pieces, only when properly zoomed in — chairs and
   // nightstands never label (their text turned into overlapping spam at plan zoom)
-  if (c.solid !== false && Math.min(c.w,c.h) >= 36 && Math.min(c.w,c.h)*state.scale > 90){
+  if (c.solid !== false && Math.min(c.w,c.h) >= 36 && Math.min(c.w,c.h)*state.scale > 110){
     ctx.save();
     ctx.fillStyle="rgba(35,30,25,.62)"; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.font = "600 8px Inter, sans-serif";
@@ -1143,7 +1143,7 @@ function suggestionsHTML(){
 
   <h2>🖥️ Roof landing — the office nook</h2>
   <ul>
-    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the strip beside the down-flight, by the window with the water-tower view.</li>
+    <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the enclosed nook beside the down-flight.</li>
     <li>By my read the clear floor beside the stair is roughly <strong>48" wide</strong> — enough for a 48" desk against the wall with a rolling chair in front (a desk + chair wants about <strong>48" × 54"</strong> of footprint). It's snug but workable; <strong>verify the tile count</strong> (looks like 12" tiles) when you have the keys so we can lock the exact spot.</li>
     <li>Since it's inside you can use normal furniture — no weatherproofing. Add a slim <strong>shelf</strong> down the side wall and a power source, and it's a real work-from-home nook.</li>
     <li><strong>Your Aeron fits.</strong> A Size B is ~27"×27" with the arms ~26" off the floor, so it tucks under any flat-top desk (~28" underside) — arms clear, no drawer box in the way. Tucked, the back + base sit ~14" proud, so the desk+chair reads about <strong>42"×34"</strong> parked and ~48" when you roll out. I've dropped a <strong>Compact Desk (42"×20")</strong> + an <strong>Aeron-sized task chair</strong> into the nook so the fit is to scale.</li>
