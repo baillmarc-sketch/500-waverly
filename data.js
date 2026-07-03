@@ -84,14 +84,14 @@ window.FLOORPLAN = {
     ],
     labels: [
       { text:"Primary Bedroom", sub:"11'11\" × 10'0\"", x:436, y:125 },
-      { text:"Kitchen",         sub:"9'10\" × 8'2\"",   x:237, y:349 },
+      { text:"Kitchen",         sub:"9'10\" × 8'2\"",   x:258, y:344 },
       { text:"WIC",             sub:"",                 x:374, y:390 },
       { text:"CL",              sub:"",                 x:462, y:210 },
       { text:"Bath",            sub:"",                 x:443, y:282 },
       { text:"Bath",            sub:"",                 x:97,  y:262 },
       { text:"CL",              sub:"",                 x:160, y:287 },
       { text:"W/D",             sub:"",                 x:146, y:331 },
-      { text:"Entry",           sub:"",                 x:215, y:345 },
+      { text:"Entry",           sub:"",                 x:196, y:330 },
     ],
   },
 
