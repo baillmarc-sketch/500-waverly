@@ -26,6 +26,7 @@
     <div class="top-actions">
       <button id="btn-presets" class="ghost wide" title="Starter layouts" aria-label="Starter layouts">⌂<span class="lbl">&nbsp;Layouts</span></button>
       <button id="btn-suggestions" class="ghost wide" title="Decorator &amp; Feng Shui notes" aria-label="Decorator ideas">💡<span class="lbl">&nbsp;Ideas</span></button>
+      <button id="btn-sizes" class="ghost wide" title="Tape measurements &amp; target sizes" aria-label="Sizes and measurements">📐<span class="lbl">&nbsp;Sizes</span></button>
       <button id="btn-share" class="ghost wide" title="Copy a shareable link" aria-label="Share link">🔗<span class="lbl">&nbsp;Share</span></button>
       <button id="btn-measure" class="ghost" title="Measure a distance" aria-label="Measure">📏</button>
       <button id="btn-grid"   class="ghost" title="Toggle grid" aria-label="Toggle grid">▦</button>
@@ -110,6 +111,14 @@
     </div>
   </div>
 
+  <!-- ===================== SIZES MODAL ===================== -->
+  <div id="sizes-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button id="sizes-close" class="modal-close" aria-label="Close">✕</button>
+      <div id="sizes-body" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- ===================== HELP MODAL ===================== -->
   <div id="help-modal" class="modal" hidden>
     <div class="modal-card">
@@ -135,6 +144,7 @@
           <li><strong>Pinch</strong> (or scroll) to zoom, drag the background to pan, ⤢ to re-fit.</li>
           <li><strong>📏 Measure</strong>: drag across the plan to read a distance.</li>
           <li><strong>💡 Ideas</strong> has decorator &amp; Feng Shui notes.</li>
+          <li><strong>📐 Sizes</strong> is the shopping cheat-sheet — every tape-measured spot and the target size for each piece, copyable as a plain-text list.</li>
         </ul>
         <h2>💾 Saving</h2>
         <ul>
