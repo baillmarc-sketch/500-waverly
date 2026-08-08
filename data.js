@@ -110,13 +110,13 @@ window.FLOORPLAN = {
         label: "", dim: "", lx: 339, ly: 360 },                       // stair bulkhead
     ],
     walls: [
-      [291,306,338,306],  // guard stub from the west wall to the stair cheek
-      [338,306,338,379],  // stair cheek wall enclosing the lower return flight / void
+      [291,304,338,304],  // guard stub from the west wall to the stair cheek
+      [338,304,338,379],  // stair cheek wall enclosing the lower return flight / void
     ],
     windows: [],          // the plan shows no glazing ticks on the bulkhead
     doors: [
       { x:291, y:208, r:33, a0:2, a1:88, gap:[291,208,291,241] },     // terrace door, bulkhead west wall, swings into the landing
-      { x:297, y:306, r:26, a0:92, a1:178, gap:[297,306,323,306] },   // office nook door through the guard stub
+      { x:297, y:304, r:26, a0:92, a1:178, gap:[297,304,323,304] },   // office nook door through the guard stub
     ],
     fixtures: [
       { kind:"stairs",   x:340, y:268, w:34, h:64, dir:"down", label:"DN" }, // descends south — exactly over the lower flight
@@ -125,7 +125,8 @@ window.FLOORPLAN = {
       { kind:"planters", x:449, y:164, w:18,  h:97 },                 // east strip column
     ],
     labels: [
-      { text:"Landing", sub:"", x:339, y:228 },
+      { text:"Landing", sub:"≈8' ceiling", x:339, y:228 },
+      { text:"Nook", sub:"47\" × 75\"", x:314, y:322 },   // owner tape, Aug '26
     ],
   },
 };
@@ -184,6 +185,127 @@ window.CATALOG = {
   plant:        { name:"Plant",            cat:"Decor",   w:18,  h:18,  fill:"#5b8a5b", render:"plant",   solid:false },
   planter:      { name:"Planter",          cat:"Decor",   w:22,  h:22,  fill:"#6b8e5a", render:"plant",   solid:false },
 };
+
+/* =================== SIZES & MEASUREMENTS ===================
+   Owner tape-measure walkthrough, Aug '26 (voice memos 3 & 4).
+   Each item: name · specs = [[dim-chip, constraint], …] · space = what the
+   tape said about the spot · note = extra context. Section-level `tape` is
+   raw measurements with no shopping target attached. Rendered by the 📐
+   Sizes panel (sizesHTML in app.js), which can also copy it as plain text.
+*/
+window.MEASUREMENTS = [
+  { area:"Living / Dining", icon:"🛋️", items:[
+    { name:"Back-wall credenza",
+      specs:[
+        ["W","~110\" ideal — the full run at the floor is 114\""],
+        ["D","sticks out no more than ~30\""],
+        ["H","up to ~36\" if it towers"],
+      ],
+      space:"Wall ≈131\" wide · extra-tall ceiling",
+      note:"~110\" keeps the thermostat exposed — but that's solvable regardless." },
+    { name:"Living-room credenza",
+      specs:[
+        ["W","~70\" target · up to ~85\" before it starts to feel big"],
+      ],
+      space:"Wall ≈130\" wide · super-high ceilings, no issues" },
+    { name:"Bar (dining wall, before the bathroom)",
+      specs:[
+        ["W","~40\"-wide range is ideal — the wall is 54\""],
+      ],
+      space:"Wall 54\" wide · super-tall ceiling, same as the back wall" },
+    { name:"Mid-wall piece (living room)",
+      specs:[
+        ["W","up to 50\" (the full wall)"],
+      ],
+      space:"Wall 50\" wide · ceiling even taller than the back wall" },
+    { name:"Under the dining window (low console / bench)",
+      specs:[
+        ["W","up to 101\" (width just under the window)"],
+        ["H","under 24\" (height to the window)"],
+        ["D","no deeper than 12–14\""],
+      ],
+      note:"Any deeper and the living room starts to feel crowded." },
+  ]},
+
+  { area:"Bedroom", icon:"🛏️", items:[
+    { name:"Desk",
+      specs:[
+        ["W","32–36\" — the spot is ≈53\" wide"],
+        ["D","no more than ~20\" total"],
+      ],
+      space:"≈53\" of wall · super-tall ceiling, same as the back wall" },
+    { name:"Anna's dresser",
+      specs:[
+        ["W","more than 40\", under 60\" — narrower is fine if it's tall"],
+        ["D","under 20\" keeps it clear of the desk"],
+      ]},
+    { name:"Nightstands (pair)",
+      specs:[
+        ["W","16–22\""],
+        ["H","≈27\" to match the bed — 24\"–31\" works (−3\" / +4\")"],
+      ]},
+  ]},
+
+  { area:"Bathroom", icon:"🛁", items:[
+    { name:"Towel rack",
+      specs:[
+        ["W","~25\" is right · no wider than 30\""],
+      ]},
+    { name:"Light above the vanity",
+      specs:[
+        ["W","no wider than 30\""],
+      ],
+      note:"Three-light fixture, ideally." },
+  ],
+  tape:[
+    "Sink → side wall: ≈9\" wide × 20½\" deep",
+    "Vanity height: 34\"",
+    "Vanity → toilet: 9½–10\" (call it 9\" to keep it comfortable)",
+    "Toilet → wall: 11\"",
+  ]},
+
+  { area:"Entry & Utility", icon:"🚪", items:[
+    { name:"Valet / shoe bench by the front door",
+      specs:[
+        ["W","20–22\" — could be a stool"],
+        ["H","no higher than ~20-something inches"],
+        ["D","8–9\" max"],
+      ],
+      note:"The little wall next to the front door is 15\" — stay under half of it or the entry feels crowded." },
+    { name:"Breaker panel cover",
+      specs:[
+        ["W","at least 23–24\", no more than 25\""],
+        ["H","48\"+ — 70\" tops"],
+      ]},
+  ]},
+
+  { area:"Kitchen", icon:"🍳", items:[
+    { name:"Spice rack (three shelves)",
+      specs:[
+        ["W","28–36\" looks good — ~34\" tops"],
+        ["D","4–4½\" ideal · 5\" is the outside · 6\" feels crowded"],
+        ["Shelf","three of them, each at least 3\" tall"],
+      ],
+      space:"Opening below (trash-can spot): 32½\" W × 16\" D × 36\" H",
+      note:"Reference: each spice bottle is 1¾\" wide/deep and the bottle itself is 4\" tall." },
+  ]},
+
+  { area:"Stairs & Roof Landing", icon:"🪜", items:[
+    { name:"Blinds (top of the stairs)",
+      specs:[
+        ["W","58\" (opening width)"],
+        ["H","44½\" opening — want a little taller"],
+        ["D","the metal is 4½\" deep"],
+      ],
+      note:"Mount on top — can't mount to the back (curtains feel a little crazy). Or ~6–7\"-wide blinds could go into the opening instead." },
+  ],
+  tape:[
+    "Landing floor: 47\" deep × 75\" long (on tile)",
+    "Ceiling: ≈8'",
+    "Power: one outlet above the door",
+    "Terrace door swings out ≈39\"",
+  ]},
+];
 
 /* =================== LAYOUT BUILDING BLOCKS =================== */
 const C = {
@@ -316,7 +438,7 @@ const C = {
     p("dining_chair",188, 242, 90),  p("dining_chair",312, 242, -90),
     p("dining_chair",214, 272),      p("dining_chair",250, 272),      p("dining_chair",286, 272),
   ],
-  // office in the roof bulkhead's enclosed SW nook (x291-338, y306-379)
+  // office in the roof bulkhead's enclosed SW nook (x291-338, y304-379 — taped 47"×75")
   roofOffice: [
     p("desk_compact",302, 352, 90),     // desk down the west wall
     p("monitor",     298, 352, 90),

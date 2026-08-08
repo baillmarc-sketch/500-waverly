@@ -35,6 +35,10 @@ HTML/CSS/JS with no dependencies.
   device (or send it) to load that layout.
 - **Measure** — **📏** then drag across the plan to read any distance in feet/inches (check walkways,
   TV viewing distance, how much room the dining chairs need).
+- **Sizes cheat-sheet** — **📐 Sizes** lists every tape-measured spot in the home (credenza walls,
+  desk nook, nightstands, bathroom, spice rack, blinds, breaker panel cover…) with the target
+  W/H/D to shop for — and a one-tap **Copy as text** for sharing or store visits. Data lives in
+  `data.js` (`window.MEASUREMENTS`).
 - **Finishes** — select a piece and hit **🎨** to recolor it (oatmeal, sage, charcoal, navy,
   walnut, leather, blush…) — try the sectional in a few tones before you buy.
 - **Mobile + desktop** — pinch to zoom, drag to pan (wheel-zoom on desktop). Big touch targets,
@@ -52,9 +56,10 @@ arranged across the balcony and terrace.
 ## Accuracy note
 
 Room **labels and their dimensions come straight from the published floor plan**; the
-surrounding wall geometry is a close approximation. Once you have the keys and a tape measure,
-fine-tune the numbers in **`data.js`** (`window.FLOORPLAN`) — coordinates are in inches,
-origin top-left, north is up.
+surrounding wall geometry is a close approximation, refined with the owner's tape measurements
+(Aug '26 walkthrough — the roof-landing nook is now taped at 47"×75"). The full walkthrough is
+in `window.MEASUREMENTS`; to fine-tune geometry edit **`data.js`** (`window.FLOORPLAN`) —
+coordinates are in inches, origin top-left, north is up.
 
 ## Files
 

@@ -1144,7 +1144,7 @@ function suggestionsHTML(){
   <h2>🖥️ Roof landing — the office nook</h2>
   <ul>
     <li>Put the desk <strong>inside the enclosed stair-bulkhead landing</strong> (before the swing door to the terrace), not out on the open deck — it's <em>indoors</em>, so it's sheltered and climate-controlled year-round. Tuck the <strong>42" compact desk + task chair</strong> into the enclosed nook beside the down-flight.</li>
-    <li>By my read the clear floor beside the stair is roughly <strong>48" wide</strong> — enough for a 48" desk against the wall with a rolling chair in front (a desk + chair wants about <strong>48" × 54"</strong> of footprint). It's snug but workable; <strong>verify the tile count</strong> (looks like 12" tiles) when you have the keys so we can lock the exact spot.</li>
+    <li><strong>Measured</strong> (tape, Aug '26): the clear floor beside the stair is <strong>47" deep × 75" long</strong> with an <strong>~8' ceiling</strong>, one <strong>power outlet above the door</strong>, and the terrace door swings out ~39" — so keep the desk zone south of the door swing. A 42–48" desk against the wall with a chair in front (about <strong>48" × 54"</strong> of footprint) fits with room to spare lengthwise.</li>
     <li>Since it's inside you can use normal furniture — no weatherproofing. Add a slim <strong>shelf</strong> down the side wall and a power source, and it's a real work-from-home nook.</li>
     <li><strong>Your Aeron fits.</strong> A Size B is ~27"×27" with the arms ~26" off the floor, so it tucks under any flat-top desk (~28" underside) — arms clear, no drawer box in the way. Tucked, the back + base sit ~14" proud, so the desk+chair reads about <strong>42"×34"</strong> parked and ~48" when you roll out. I've dropped a <strong>Compact Desk (42"×20")</strong> + an <strong>Aeron-sized task chair</strong> into the nook so the fit is to scale.</li>
     <li>Also added a <strong>monitor</strong> on the desk and a small <strong>file cabinet</strong> down the east wall (with the slim bookshelf) — the whole nook stays <em>inside</em> the landing, clear of the stair and the terrace door swing.</li>
@@ -1190,8 +1190,69 @@ function suggestionsHTML(){
     <li><strong>Aged-brass table/mushroom lamps + candles</strong> — layered warm "fire" that keeps chi lifted after dark.</li>
   </ul>
 
-  <p class="lede" style="margin-top:18px">Everything in the planner is to scale and draggable. Try the sectional vs. two-sofa options, slide the dining table along the room, and see what leaves the best flow to the balcony doors. Your layout auto-saves on this device.</p>
+  <p class="lede" style="margin-top:18px">Everything in the planner is to scale and draggable. Try the sectional vs. two-sofa options, slide the dining table along the room, and see what leaves the best flow to the balcony doors. Your layout auto-saves on this device. Shopping? The <strong>📐 Sizes</strong> panel has every tape measurement and target size in one copyable list.</p>
   `;
+}
+
+/* ======================================================================
+   SIZES & MEASUREMENTS (data in window.MEASUREMENTS, data.js)
+   ====================================================================== */
+function sizesHTML(){
+  const sections = (window.MEASUREMENTS || []).map(s=>{
+    const items = s.items.map(it=>`
+      <div class="size-item">
+        <div class="size-name">${it.name}</div>
+        ${it.specs.map(([d,v])=>`<div class="size-spec"><span class="dim-chip">${d}</span><span>${v}</span></div>`).join("")}
+        ${it.space ? `<div class="size-space">📏 ${it.space}</div>` : ""}
+        ${it.note  ? `<div class="size-note">${it.note}</div>` : ""}
+      </div>`).join("");
+    const tape = s.tape ? `
+      <div class="size-item tape">
+        <div class="size-name">Tape notes</div>
+        <ul>${s.tape.map(t=>`<li>${t}</li>`).join("")}</ul>
+      </div>` : "";
+    return `<h2>${s.icon} ${s.area}</h2><div class="size-grid">${items}${tape}</div>`;
+  }).join("");
+  return `
+  <h1>📐 Sizes &amp; measurements</h1>
+  <p class="lede">Every spot from the tape-measure walkthrough, with the target size to shop for.
+  <button id="btn-copy-sizes" class="copy-pill">⧉ Copy as text</button></p>
+  ${sections}
+  <p class="lede" style="margin-top:18px">Numbers come from the owner walkthrough (Aug '26) — the source data lives in <strong>data.js</strong> (<code>window.MEASUREMENTS</code>) if anything needs a correction.</p>`;
+}
+function sizesText(){
+  const lines = ["500 WAVERLY — SIZES & MEASUREMENTS", ""];
+  for (const s of window.MEASUREMENTS || []){
+    lines.push(`== ${s.area.toUpperCase()} ==`, "");
+    for (const it of s.items){
+      lines.push(`${it.name} —`);
+      for (const [d,v] of it.specs) lines.push(`- ${d}: ${v}`);
+      if (it.space) lines.push(`- Space: ${it.space}`);
+      if (it.note)  lines.push(`- Note: ${it.note}`);
+      lines.push("");
+    }
+    if (s.tape){
+      lines.push("Tape notes —");
+      for (const t of s.tape) lines.push(`- ${t}`);
+      lines.push("");
+    }
+  }
+  return lines.join("\n");
+}
+function copySizes(){
+  const txt = sizesText();
+  const ok = ()=> toast("Measurements copied — paste anywhere");
+  const legacy = ()=>{
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.readOnly = true; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let done = false;
+    try { done = document.execCommand("copy"); } catch(e){}
+    ta.remove();
+    done ? ok() : toast("Copy blocked by the browser — screenshot instead?");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, legacy);
+  else legacy();
 }
 
 /* ======================================================================
@@ -1258,6 +1319,7 @@ function buildMoreMenu(){
     ["↶","Undo",                ()=>undo()],
     ["⌂","Layouts",            ()=>{ $("#more-menu").hidden=true; $("#presets-menu").hidden=false; }],
     ["💡","Decorator ideas",    ()=>$("#btn-suggestions").click()],
+    ["📐","Sizes & measurements",()=>$("#btn-sizes").click()],
     ["📏","Measure",            ()=>$("#btn-measure").click()],
     ["🔗","Share link",         ()=>$("#btn-share").click()],
     ["⟲","Reset to Feng Shui",  ()=>$("#btn-reset").click()],
@@ -1383,6 +1445,14 @@ function wire(){
   $("#btn-suggestions").addEventListener("click", ()=>{ $("#suggest-body").innerHTML=suggestionsHTML(); $("#suggest-modal").hidden=false; });
   $("#suggest-close").addEventListener("click", ()=> $("#suggest-modal").hidden=true);
   $("#suggest-modal").addEventListener("click", e=>{ if(e.target.id==="suggest-modal") $("#suggest-modal").hidden=true; });
+
+  $("#btn-sizes").addEventListener("click", ()=>{
+    $("#sizes-body").innerHTML = sizesHTML();
+    $("#sizes-modal").hidden = false;
+    $("#btn-copy-sizes").addEventListener("click", copySizes);
+  });
+  $("#sizes-close").addEventListener("click", ()=> $("#sizes-modal").hidden=true);
+  $("#sizes-modal").addEventListener("click", e=>{ if(e.target.id==="sizes-modal") $("#sizes-modal").hidden=true; });
 
   $("#btn-help").addEventListener("click", ()=> $("#help-modal").hidden=false);
   $("#help-close").addEventListener("click", ()=> $("#help-modal").hidden=true);
