@@ -195,13 +195,13 @@ window.CATALOG = {
 */
 window.MEASUREMENTS = [
   { area:"Living / Dining", icon:"🛋️", items:[
-    { name:"Back-wall credenza",
+    { name:"Back-wall wall unit / bookcase",
       specs:[
         ["W","~110\" ideal — the full run at the floor is 114\""],
         ["D","sticks out no more than ~30\""],
-        ["H","up to ~36\" if it towers"],
+        ["H","the wall is 10' — go that high, or leave a little space at the top"],
       ],
-      space:"Wall ≈131\" wide · extra-tall ceiling",
+      space:"Wall ≈131\" wide × 10' tall",
       note:"~110\" keeps the thermostat exposed — but that's solvable regardless." },
     { name:"Living-room credenza",
       specs:[
